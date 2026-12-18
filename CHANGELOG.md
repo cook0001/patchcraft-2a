@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.3] - 2026-12-18
+
+### Changed
+- Updated frontend and Rust dependencies (`lucide-react` 1.90.0, `vite` 8.4.2, `serde_json`, `which`, and yanked Rust lockfile refreshes).
+- Updated release finalization to sign uploaded macOS universal `.app.tar.gz` bundles and GPG-signed RPM packages with Tauri's updater key before generating `latest.json` and `SHA256SUMS.txt`.
+
 ## [1.2.2] - 2026-12-06
 
 ### Fixed

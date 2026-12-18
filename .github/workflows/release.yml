@@ -203,6 +203,10 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 22
+          cache: 'npm'
+
+      - name: Install npm dependencies
+        run: npm ci
 
       - name: Install Linux GPG & RPM Signing Tools
         run: |
@@ -217,6 +221,8 @@ jobs:
           GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
           LAUNCHPAD_GPG_KEY: ${{ secrets.LAUNCHPAD_GPG_KEY }}
           LAUNCHPAD_GPG_PASSPHRASE: ${{ secrets.LAUNCHPAD_GPG_PASSPHRASE }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           mkdir -p release-assets
@@ -232,8 +238,6 @@ jobs:
           if [ -z "$(tr -d '[:space:]' < release_notes.txt 2>/dev/null)" ]; then
             echo "Standalone multi-platform installers for macOS (Universal), Windows (x64 & ARM64), and Linux (x64 & ARM64)." > release_notes.txt
           fi
-
-          node scripts/generate-updater-manifest.mjs release-assets "${{ github.repository }}" "$TAG_NAME" release_notes.txt latest.json
 
           RAW_GPG_KEY="${GPG_PRIVATE_KEY:-${LAUNCHPAD_GPG_KEY:-}}"
           RAW_GPG_PASS="${GPG_PASSPHRASE:-${LAUNCHPAD_GPG_PASSPHRASE:-}}"
@@ -305,6 +309,10 @@ jobs:
                     "$rpm_pkg"
                   rpm --dbpath "$RPM_DB_DIR" --checksig "$rpm_pkg"
                   UPLOAD_FILES+=("$rpm_pkg")
+                  if [ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
+                    ./node_modules/.bin/tauri signer sign --app-version "$VER" "$rpm_pkg"
+                    UPLOAD_FILES+=("${rpm_pkg}.sig")
+                  fi
                 fi
               done
               rm -rf "$RPM_DB_DIR"
@@ -322,6 +330,21 @@ jobs:
           else
             echo "Notice: Neither GPG_PRIVATE_KEY nor LAUNCHPAD_GPG_KEY is set; skipping Linux GPG signing."
           fi
+
+          # Sign uploaded macOS universal updater archive(s) when .sig is absent
+          if [ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
+            shopt -s nullglob
+            for mac_tar in release-assets/*_universal.app.tar.gz; do
+              if [ ! -f "${mac_tar}.sig" ]; then
+                echo "Signing macOS updater archive: $mac_tar"
+                ./node_modules/.bin/tauri signer sign --app-version "$VER" "$mac_tar"
+                UPLOAD_FILES+=("${mac_tar}.sig")
+              fi
+            done
+            shopt -u nullglob
+          fi
+
+          node scripts/generate-updater-manifest.mjs release-assets "${{ github.repository }}" "$TAG_NAME" release_notes.txt latest.json
 
           # Compute SHA256SUMS over final signed packages (excluding .asc signature files)
           (
