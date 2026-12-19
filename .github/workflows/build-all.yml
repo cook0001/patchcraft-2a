@@ -25,8 +25,7 @@ on:
         default: false
         required: false
 
-permissions:
-  contents: write
+permissions: {}
 
 env:
   CARGO_TERM_COLOR: always
@@ -35,6 +34,8 @@ jobs:
   create-release:
     name: Initialize Release Draft
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.create_release == 'true'
     steps:
       - name: Checkout repository
@@ -70,6 +71,8 @@ jobs:
   build-tauri:
     name: Build (${{ matrix.platform }})
     needs: [create-release]
+    permissions:
+      contents: write
     if: ${{ inputs.finalize_only != true && always() && !contains(needs.create-release.result, 'failure') && !contains(needs.create-release.result, 'cancelled') }}
     strategy:
       fail-fast: false
@@ -123,10 +126,12 @@ jobs:
       - name: Resolve Release Tag Name
         id: resolve-tag
         shell: bash
+        env:
+          INPUT_TAG: ${{ inputs.tag_name }}
         run: |
           TAG=""
-          if [ -n "${{ inputs.tag_name }}" ]; then
-            TAG="${{ inputs.tag_name }}"
+          if [ -n "$INPUT_TAG" ]; then
+            TAG="$INPUT_TAG"
           elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             TAG="$GITHUB_REF_NAME"
           fi
@@ -168,6 +173,8 @@ jobs:
     name: Finalize Release & Checksums
     needs: [build-tauri]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     if: ${{ always() && (startsWith(github.ref, 'refs/tags/v') || github.event.inputs.create_release == 'true') && !contains(needs.build-tauri.result, 'failure') && !contains(needs.build-tauri.result, 'cancelled') }}
     steps:
       - name: Checkout repository
@@ -256,12 +263,14 @@ jobs:
           fi
           echo "Publishing release $TAG_NAME..."
           IS_PRERELEASE="false"
+          IS_LATEST="true"
           if [[ "$TAG_NAME" == *"-beta"* ]]; then
             IS_PRERELEASE="true"
+            IS_LATEST="false"
           fi
           gh release edit "$TAG_NAME" \
-            --repo "${{ github.repository }}" \
+            --repo "$GITHUB_REPOSITORY" \
             --title "ArmoryVault $TAG_NAME" \
             --draft=false \
             --prerelease="$IS_PRERELEASE" \
-            --latest=$([ "$IS_PRERELEASE" = "false" ] && echo "true" || echo "false")
+            --latest="$IS_LATEST"

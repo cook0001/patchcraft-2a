@@ -42,7 +42,7 @@ jobs:
             exit 1
           fi
 
-          node -e '
+          node <<'NODE'
           const fs = require("fs");
           const lock = JSON.parse(fs.readFileSync("package-lock.json", "utf8"));
           const cargo = fs.readFileSync("src-tauri/Cargo.lock", "utf8");
@@ -72,7 +72,7 @@ jobs:
             }
           }
           if (failed) process.exit(1);
-          '
+          NODE
 
       - name: Install dependencies
         run: npm ci
@@ -201,9 +201,11 @@ jobs:
           fetch-depth: 0
 
       - name: Verify CHANGELOG.md updated under [Unreleased]
+        env:
+          PR_BASE_REF: ${{ github.base_ref }}
         run: |
           echo "Verifying CHANGELOG.md was updated in this pull request..."
-          BASE_REF="origin/${{ github.base_ref }}"
+          BASE_REF="origin/${PR_BASE_REF}"
           CHANGED_FILES=$(git diff --name-only "$BASE_REF"...HEAD)
           echo "Files changed in PR:"
           echo "$CHANGED_FILES"
