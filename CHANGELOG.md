@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.4] - 2026-12-18
+
+### Changed
+- Route updater endpoint checks through `updates.patchcraft.dev` with GitHub fallback (`src-tauri/tauri.conf.json`).
+
 ## [1.2.3] - 2026-12-18
 
 ### Changed
