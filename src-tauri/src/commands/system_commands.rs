@@ -135,7 +135,8 @@ fn add_dir_to_zip<W: Write + std::io::Seek>(
             let _ = zip.add_directory(&rel_str, options);
             add_dir_to_zip(zip, base_dir, &path, options)?;
         } else if path.is_file() {
-            zip.start_file(&rel_str, options).map_err(|e| e.to_string())?;
+            zip.start_file(&rel_str, options)
+                .map_err(|e| e.to_string())?;
             let data = std::fs::read(&path).map_err(|e| e.to_string())?;
             zip.write_all(&data).map_err(|e| e.to_string())?;
         }
@@ -151,7 +152,8 @@ pub fn create_zip_backup_from_dir(app_data: &Path, zip_path: &Path) -> Result<Va
     for filename in ["armoryvault.v4.enc", "config.json"] {
         let f_path = app_data.join(filename);
         if f_path.exists() && f_path.is_file() {
-            zip.start_file(filename, options).map_err(|e| e.to_string())?;
+            zip.start_file(filename, options)
+                .map_err(|e| e.to_string())?;
             let data = std::fs::read(&f_path).map_err(|e| e.to_string())?;
             zip.write_all(&data).map_err(|e| e.to_string())?;
         }
@@ -230,7 +232,8 @@ fn copy_file_private(src: &Path, dst: &Path) -> Result<(), String> {
     );
     let tmp_path = dst.with_file_name(tmp_name);
     let data = std::fs::read(src).map_err(|e| format!("Failed reading backup file: {}", e))?;
-    std::fs::write(&tmp_path, data).map_err(|e| format!("Failed writing restore temp file: {}", e))?;
+    std::fs::write(&tmp_path, data)
+        .map_err(|e| format!("Failed writing restore temp file: {}", e))?;
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -248,7 +251,10 @@ fn copy_dir_files_recursive_sanitized(src_dir: &Path, dst_dir: &Path) -> Result<
         return Ok(());
     }
     std::fs::create_dir_all(dst_dir).map_err(|e| e.to_string())?;
-    for entry in std::fs::read_dir(src_dir).map_err(|e| e.to_string())?.flatten() {
+    for entry in std::fs::read_dir(src_dir)
+        .map_err(|e| e.to_string())?
+        .flatten()
+    {
         let path = entry.path();
         if path.is_dir() {
             copy_dir_files_recursive_sanitized(&path, dst_dir)?;
@@ -279,9 +285,10 @@ pub fn restore_backup_from_path_in_dir(
 
     if ext == "enc" {
         if VaultCrypto::is_v4_file(backup_path) {
-            if let (Ok(c_src), Ok(c_dst)) =
-                (std::fs::canonicalize(backup_path), std::fs::canonicalize(&v4_path))
-            {
+            if let (Ok(c_src), Ok(c_dst)) = (
+                std::fs::canonicalize(backup_path),
+                std::fs::canonicalize(&v4_path),
+            ) {
                 if c_src == c_dst {
                     return Err("Selected file is already the active vault file".to_string());
                 }
@@ -312,7 +319,10 @@ pub fn restore_backup_from_path_in_dir(
 
             if let Some(json_str) = unlocked_json {
                 let mut db_guard = state.db.lock().map_err(|e| e.to_string())?;
-                crate::commands::vault_commands::initialize_unlocked_state(&mut db_guard, &json_str)?;
+                crate::commands::vault_commands::initialize_unlocked_state(
+                    &mut db_guard,
+                    &json_str,
+                )?;
                 return Ok(json!({
                     "success": true,
                     "requiresRelogin": false,
@@ -344,7 +354,9 @@ pub fn restore_backup_from_path_in_dir(
             }));
         }
 
-        return Err("Selected .enc file is neither a valid v4 vault nor a legacy v2/v3 vault".to_string());
+        return Err(
+            "Selected .enc file is neither a valid v4 vault nor a legacy v2/v3 vault".to_string(),
+        );
     }
 
     if ext == "zip" {
@@ -381,10 +393,13 @@ pub fn restore_backup_from_path_in_dir(
                 let remaining = MAX_ZIP_TOTAL_BYTES.saturating_sub(total_bytes);
                 let mut limited = std::io::Read::take(item, remaining + 1);
                 let mut outfile = std::fs::File::create(&outpath).map_err(|e| e.to_string())?;
-                let written = std::io::copy(&mut limited, &mut outfile).map_err(|e| e.to_string())?;
+                let written =
+                    std::io::copy(&mut limited, &mut outfile).map_err(|e| e.to_string())?;
                 total_bytes = total_bytes.saturating_add(written);
                 if total_bytes > MAX_ZIP_TOTAL_BYTES {
-                    return Err("Backup archive exceeds maximum uncompressed size limit".to_string());
+                    return Err(
+                        "Backup archive exceeds maximum uncompressed size limit".to_string()
+                    );
                 }
 
                 let lower = enclosed.to_string_lossy().to_lowercase();
@@ -449,7 +464,9 @@ pub fn restore_backup_from_path_in_dir(
             }));
         }
 
-        return Err("Backup archive does not contain a recognized ArmoryVault vault file".to_string());
+        return Err(
+            "Backup archive does not contain a recognized ArmoryVault vault file".to_string(),
+        );
     }
 
     if state.is_locked() {
@@ -507,11 +524,16 @@ pub fn restore_backup(state: State<AppState>) -> Result<Value, String> {
         .set_title("Select Vault Backup or Database to Restore / Import")
         .add_filter(
             "Supported Files (*.enc, *.zip, *.sqlite, *.db, *.json, *.csv, *.tsv)",
-            &["enc", "zip", "sqlite", "db", "sqlite3", "json", "csv", "tsv"],
+            &[
+                "enc", "zip", "sqlite", "db", "sqlite3", "json", "csv", "tsv",
+            ],
         )
         .add_filter("Encrypted Vault (*.enc)", &["enc"])
         .add_filter("Full Backup Archive (*.zip)", &["zip"])
-        .add_filter("SQLite Database (*.sqlite, *.db, *.sqlite3)", &["sqlite", "db", "sqlite3"])
+        .add_filter(
+            "SQLite Database (*.sqlite, *.db, *.sqlite3)",
+            &["sqlite", "db", "sqlite3"],
+        )
         .add_filter("JSON Export (*.json)", &["json"])
         .add_filter("Spreadsheets (*.csv, *.tsv)", &["csv", "tsv"])
         .pick_file();
@@ -610,7 +632,10 @@ pub fn select_and_save_document(state: State<AppState>) -> Result<Option<Value>,
 pub fn select_csv_file() -> Result<Option<Value>, String> {
     let picked = rfd::FileDialog::new()
         .set_title("Select CSV / TSV / JSON File to Import")
-        .add_filter("CSV & Spreadsheets (*.csv, *.tsv, *.txt)", &["csv", "tsv", "txt"])
+        .add_filter(
+            "CSV & Spreadsheets (*.csv, *.tsv, *.txt)",
+            &["csv", "tsv", "txt"],
+        )
         .add_filter("JSON Files (*.json)", &["json"])
         .pick_file();
 
@@ -635,7 +660,8 @@ pub fn select_csv_file() -> Result<Option<Value>, String> {
 
 #[tauri::command]
 pub fn save_text_file(content: String, default_name: String) -> Result<Option<String>, String> {
-    let safe_default = AppPaths::sanitize_filename(&default_name).unwrap_or_else(|_| "export.txt".to_string());
+    let safe_default =
+        AppPaths::sanitize_filename(&default_name).unwrap_or_else(|_| "export.txt".to_string());
     let ext = Path::new(&safe_default)
         .extension()
         .and_then(|e| e.to_str())
@@ -714,7 +740,8 @@ pub fn open_external_file(
         .ok_or_else(|| "Invalid attachment filename".to_string())?;
 
     let temp_path = AppPaths::get_temp_view_dir().join(safe_name);
-    std::fs::write(&temp_path, bytes).map_err(|e| format!("Failed preparing preview file: {}", e))?;
+    std::fs::write(&temp_path, bytes)
+        .map_err(|e| format!("Failed preparing preview file: {}", e))?;
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -741,7 +768,10 @@ pub fn open_url(url: String, app_handle: AppHandle) -> Result<(), String> {
 }
 
 #[tauri::command]
-pub fn read_file_base64(file_path: String, state: State<AppState>) -> Result<Option<String>, String> {
+pub fn read_file_base64(
+    file_path: String,
+    state: State<AppState>,
+) -> Result<Option<String>, String> {
     let requested = AppPaths::normalize_media_path(&file_path);
     let vault = state.vault.lock().map_err(|e| e.to_string())?;
     let (bytes, _) = MediaManager::read_media_bytes(&vault, &requested)?;
@@ -752,7 +782,10 @@ pub fn read_file_base64(file_path: String, state: State<AppState>) -> Result<Opt
 }
 
 #[tauri::command]
-pub fn read_file_buffer(file_path: String, state: State<AppState>) -> Result<Option<Vec<u8>>, String> {
+pub fn read_file_buffer(
+    file_path: String,
+    state: State<AppState>,
+) -> Result<Option<Vec<u8>>, String> {
     let requested = AppPaths::normalize_media_path(&file_path);
     let vault = state.vault.lock().map_err(|e| e.to_string())?;
     let (bytes, _) = MediaManager::read_media_bytes(&vault, &requested)?;
@@ -762,7 +795,11 @@ pub fn read_file_buffer(file_path: String, state: State<AppState>) -> Result<Opt
 /// Explicit, user-triggered UPC lookup against upcitemdb.com.
 #[tauri::command]
 pub async fn lookup_upc(upc: String) -> Result<Option<Value>, String> {
-    let clean_upc: String = upc.trim().chars().filter(|c| c.is_ascii_alphanumeric()).collect();
+    let clean_upc: String = upc
+        .trim()
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric())
+        .collect();
     if clean_upc.is_empty() {
         return Ok(None);
     }
@@ -802,10 +839,8 @@ mod tests {
 
     #[test]
     fn test_v4_auto_backup_rotation() {
-        let temp_dir = std::env::temp_dir().join(format!(
-            "av_v4_test_backup_{}",
-            rand::random::<u64>()
-        ));
+        let temp_dir =
+            std::env::temp_dir().join(format!("av_v4_test_backup_{}", rand::random::<u64>()));
         std::fs::create_dir_all(&temp_dir).unwrap();
 
         for i in 1..=7 {
@@ -817,9 +852,15 @@ mod tests {
 
         let remaining: Vec<_> = std::fs::read_dir(&temp_dir).unwrap().flatten().collect();
         assert_eq!(remaining.len(), 5);
-        assert!(!temp_dir.join("ArmoryVault_Backup_2026-08-01.v4.enc").exists());
-        assert!(!temp_dir.join("ArmoryVault_Backup_2026-08-02.v4.enc").exists());
-        assert!(temp_dir.join("ArmoryVault_Backup_2026-08-07.v4.enc").exists());
+        assert!(!temp_dir
+            .join("ArmoryVault_Backup_2026-08-01.v4.enc")
+            .exists());
+        assert!(!temp_dir
+            .join("ArmoryVault_Backup_2026-08-02.v4.enc")
+            .exists());
+        assert!(temp_dir
+            .join("ArmoryVault_Backup_2026-08-07.v4.enc")
+            .exists());
 
         let _ = std::fs::remove_dir_all(&temp_dir);
     }
@@ -872,7 +913,10 @@ mod tests {
         assert_eq!(restore_res["requiresRelogin"], true);
         assert!(dst_state.is_locked());
         assert!(dst_vault_path.exists());
-        assert!(dst_data.join("documents").join("receipt.pdf.avenc").exists());
+        assert!(dst_data
+            .join("documents")
+            .join("receipt.pdf.avenc")
+            .exists());
 
         // Unlock restored vault and decrypt restored attachment.
         let mut restored_vault = VaultCrypto::new(dst_vault_path);
@@ -900,7 +944,8 @@ mod tests {
         let state = AppState::new(vault_path.clone());
         {
             let mut v = state.vault.lock().unwrap();
-            v.setup_vault("IntactVault99!", "{\"firearms\":[]}").unwrap();
+            v.setup_vault("IntactVault99!", "{\"firearms\":[]}")
+                .unwrap();
         }
         let original_bytes = std::fs::read(&vault_path).unwrap();
 
@@ -909,7 +954,8 @@ mod tests {
         {
             let f = std::fs::File::create(&bad_zip).unwrap();
             let mut zw = zip::ZipWriter::new(f);
-            zw.start_file("readme.txt", SimpleFileOptions::default()).unwrap();
+            zw.start_file("readme.txt", SimpleFileOptions::default())
+                .unwrap();
             zw.write_all(b"not a vault").unwrap();
             zw.finish().unwrap();
         }

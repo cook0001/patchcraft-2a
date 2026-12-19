@@ -10,24 +10,25 @@ pub fn get_firearms(state: State<AppState>) -> Result<Vec<Value>, String> {
 
 #[tauri::command]
 pub fn add_firearm(firearm: Value, state: State<AppState>) -> Result<i64, String> {
-    let id =
-        state.with_db(|conn| InventoryStore::insert_firearm(conn, firearm).map_err(|e| e.to_string()))?;
+    let id = state
+        .with_db(|conn| InventoryStore::insert_firearm(conn, firearm).map_err(|e| e.to_string()))?;
     state.flush_vault()?;
     Ok(id)
 }
 
 #[tauri::command]
 pub fn update_firearm(id: i64, firearm: Value, state: State<AppState>) -> Result<i64, String> {
-    let res = state
-        .with_db(|conn| InventoryStore::update_firearm(conn, id, firearm).map_err(|e| e.to_string()))?;
+    let res = state.with_db(|conn| {
+        InventoryStore::update_firearm(conn, id, firearm).map_err(|e| e.to_string())
+    })?;
     state.flush_vault()?;
     Ok(res)
 }
 
 #[tauri::command]
 pub fn delete_firearm(id: i64, state: State<AppState>) -> Result<i64, String> {
-    let res =
-        state.with_db(|conn| InventoryStore::delete_firearm(conn, id).map_err(|e| e.to_string()))?;
+    let res = state
+        .with_db(|conn| InventoryStore::delete_firearm(conn, id).map_err(|e| e.to_string()))?;
     state.flush_vault()?;
     Ok(res)
 }
@@ -68,8 +69,9 @@ pub fn get_accessories(state: State<AppState>) -> Result<Vec<Value>, String> {
 
 #[tauri::command]
 pub fn add_accessory(accessory: Value, state: State<AppState>) -> Result<i64, String> {
-    let id = state
-        .with_db(|conn| InventoryStore::insert_accessory(conn, accessory).map_err(|e| e.to_string()))?;
+    let id = state.with_db(|conn| {
+        InventoryStore::insert_accessory(conn, accessory).map_err(|e| e.to_string())
+    })?;
     state.flush_vault()?;
     Ok(id)
 }
@@ -98,8 +100,9 @@ pub fn get_components(state: State<AppState>) -> Result<Vec<Value>, String> {
 
 #[tauri::command]
 pub fn add_component(component: Value, state: State<AppState>) -> Result<i64, String> {
-    let id = state
-        .with_db(|conn| InventoryStore::insert_component(conn, component).map_err(|e| e.to_string()))?;
+    let id = state.with_db(|conn| {
+        InventoryStore::insert_component(conn, component).map_err(|e| e.to_string())
+    })?;
     state.flush_vault()?;
     Ok(id)
 }
@@ -138,8 +141,8 @@ pub fn save_skus(
 
 #[tauri::command]
 pub fn delete_sku(sku_id: String, state: State<AppState>) -> Result<String, String> {
-    let res =
-        state.with_db(|conn| InventoryStore::delete_sku(conn, &sku_id).map_err(|e| e.to_string()))?;
+    let res = state
+        .with_db(|conn| InventoryStore::delete_sku(conn, &sku_id).map_err(|e| e.to_string()))?;
     state.flush_vault()?;
     Ok(res)
 }
@@ -312,7 +315,9 @@ pub fn get_config(key: String, state: State<AppState>) -> Result<Option<Value>, 
 
 #[tauri::command]
 pub fn set_config(key: String, value: Value, state: State<AppState>) -> Result<bool, String> {
-    state.with_db(|conn| InventoryStore::set_config(conn, &key, &value).map_err(|e| e.to_string()))?;
+    state.with_db(|conn| {
+        InventoryStore::set_config(conn, &key, &value).map_err(|e| e.to_string())
+    })?;
     state.flush_vault()?;
     Ok(true)
 }

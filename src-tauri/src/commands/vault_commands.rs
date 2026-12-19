@@ -45,7 +45,9 @@ impl AppState {
     pub fn flush_vault(&self) -> Result<(), String> {
         let json_str = {
             let db_guard = self.db.lock().map_err(|e| e.to_string())?;
-            let conn = db_guard.as_ref().ok_or_else(|| "Vault is locked".to_string())?;
+            let conn = db_guard
+                .as_ref()
+                .ok_or_else(|| "Vault is locked".to_string())?;
             InventoryStore::export_vault_json(conn)?
         };
         {
@@ -124,12 +126,20 @@ pub fn merge_legacy_v2_v3_into_conn(
 
 #[tauri::command]
 pub fn is_vault_setup(state: State<AppState>) -> bool {
-    state.vault.lock().map(|v| v.is_vault_setup()).unwrap_or(false)
+    state
+        .vault
+        .lock()
+        .map(|v| v.is_vault_setup())
+        .unwrap_or(false)
 }
 
 #[tauri::command]
 pub fn has_legacy_vault(state: State<AppState>) -> bool {
-    let has_v4 = state.vault.lock().map(|v| v.is_vault_setup()).unwrap_or(false);
+    let has_v4 = state
+        .vault
+        .lock()
+        .map(|v| v.is_vault_setup())
+        .unwrap_or(false);
     !has_v4 && AppPaths::get_legacy_enc_path().exists()
 }
 
@@ -176,7 +186,13 @@ pub fn migrate_legacy_vault(
         .map_err(|e| format!("Failed to create in-memory database: {}", e))?;
     Database::init(&conn).map_err(|e| format!("Failed to initialize database schema: {}", e))?;
 
-    merge_legacy_v2_v3_into_conn(&mut conn, &legacy_path, &legacy_secret, use_recovery_code, true)?;
+    merge_legacy_v2_v3_into_conn(
+        &mut conn,
+        &legacy_path,
+        &legacy_secret,
+        use_recovery_code,
+        true,
+    )?;
     let v4_json = InventoryStore::export_vault_json(&conn)?;
 
     let recovery_code = {
@@ -190,7 +206,11 @@ pub fn migrate_legacy_vault(
     let app_data = AppPaths::get_app_data_dir();
     let archive_dir = app_data.join("legacy_v3_archive");
     let _ = std::fs::create_dir_all(&archive_dir);
-    for fname in ["firearms_inventory.enc", "activity_log.enc", "skus_database.enc"] {
+    for fname in [
+        "firearms_inventory.enc",
+        "activity_log.enc",
+        "skus_database.enc",
+    ] {
         let src = app_data.join(fname);
         if src.exists() {
             let _ = std::fs::rename(&src, archive_dir.join(fname));
@@ -226,9 +246,10 @@ pub fn import_legacy_vault_file(
     // If the legacy file came from a `.restore_stage_*` archive inside app_data,
     // encrypt any sibling photos/ or documents/ into the active vault media dirs and clean up staging.
     let app_data = AppPaths::get_app_data_dir();
-    if let (Ok(canon_path), Ok(canon_app)) =
-        (std::fs::canonicalize(&path), std::fs::canonicalize(&app_data))
-    {
+    if let (Ok(canon_path), Ok(canon_app)) = (
+        std::fs::canonicalize(&path),
+        std::fs::canonicalize(&app_data),
+    ) {
         if canon_path.starts_with(&canon_app) {
             let mut stage_dir: Option<PathBuf> = None;
             let mut cur = canon_path.parent();
@@ -263,12 +284,18 @@ pub fn import_legacy_vault_file(
                                     for entry in entries.flatten() {
                                         let ep = entry.path();
                                         if ep.is_file() {
-                                            if let Some(fname) = ep.file_name().and_then(|n| n.to_str()) {
+                                            if let Some(fname) =
+                                                ep.file_name().and_then(|n| n.to_str())
+                                            {
                                                 if let Ok(bytes) = std::fs::read(&ep) {
                                                     if is_photo {
-                                                        let _ = MediaManager::save_photo_bytes(&vault, &bytes, fname);
+                                                        let _ = MediaManager::save_photo_bytes(
+                                                            &vault, &bytes, fname,
+                                                        );
                                                     } else {
-                                                        let _ = MediaManager::save_document_bytes(&vault, &bytes, fname);
+                                                        let _ = MediaManager::save_document_bytes(
+                                                            &vault, &bytes, fname,
+                                                        );
                                                     }
                                                 }
                                             }
@@ -405,7 +432,9 @@ mod tests {
         let initial_json = InventoryStore::export_vault_json(&conn).unwrap();
         {
             let mut vault = state.vault.lock().unwrap();
-            vault.setup_vault("FullTestPass123!", &initial_json).unwrap();
+            vault
+                .setup_vault("FullTestPass123!", &initial_json)
+                .unwrap();
         }
         *state.db.lock().unwrap() = Some(conn);
 
@@ -529,7 +558,8 @@ mod tests {
                 assert_eq!(logs.len(), 1);
                 assert_eq!(logs[0]["action"], "ADD_FIREARM");
 
-                let locs = InventoryStore::get_storage_locations(conn).map_err(|e| e.to_string())?;
+                let locs =
+                    InventoryStore::get_storage_locations(conn).map_err(|e| e.to_string())?;
                 assert_eq!(locs.len(), 1);
                 assert_eq!(locs[0]["name"], "Primary Safe");
 

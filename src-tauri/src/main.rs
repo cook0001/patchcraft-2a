@@ -16,4 +16,3 @@ fn main() {
 
     armoryvault_desktop_tauri_lib::run()
 }
-

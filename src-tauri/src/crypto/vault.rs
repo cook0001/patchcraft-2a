@@ -148,7 +148,9 @@ impl VaultCrypto {
     }
 
     pub fn get_recovery_code(&self) -> Option<String> {
-        self.recovery_key.as_ref().map(|rk| hex::encode(rk.as_ref()))
+        self.recovery_key
+            .as_ref()
+            .map(|rk| hex::encode(rk.as_ref()))
     }
 
     pub fn is_v4_file(path: &Path) -> bool {
@@ -235,7 +237,8 @@ impl VaultCrypto {
 
         let cipher = Aes256Gcm::new_from_slice(key)
             .map_err(|e| format!("Cipher initialization error: {}", e))?;
-        let nonce = Nonce::try_from(iv.as_slice()).map_err(|_| "Invalid nonce length".to_string())?;
+        let nonce =
+            Nonce::try_from(iv.as_slice()).map_err(|_| "Invalid nonce length".to_string())?;
         let plaintext = cipher
             .decrypt(&nonce, combined.as_ref())
             .map_err(|_| "Authentication failed".to_string())?;
@@ -248,9 +251,7 @@ impl VaultCrypto {
         }
         let tmp_name = format!(
             "{}.tmp.{}",
-            path.file_name()
-                .and_then(|n| n.to_str())
-                .unwrap_or("vault"),
+            path.file_name().and_then(|n| n.to_str()).unwrap_or("vault"),
             rand::random::<u32>()
         );
         let tmp_path = path.with_file_name(tmp_name);
@@ -359,8 +360,12 @@ impl VaultCrypto {
     /// Unlocks a v4 vault using the 64-character hex recovery key.
     pub fn unlock_with_recovery_code(&mut self, code: &str) -> Result<String, String> {
         let file = self.read_v4_file()?;
-        let clean: String = code.chars().filter(|c| !c.is_whitespace() && *c != '-').collect();
-        let rk_bytes = hex::decode(&clean).map_err(|_| "Invalid recovery key format".to_string())?;
+        let clean: String = code
+            .chars()
+            .filter(|c| !c.is_whitespace() && *c != '-')
+            .collect();
+        let rk_bytes =
+            hex::decode(&clean).map_err(|_| "Invalid recovery key format".to_string())?;
         if rk_bytes.len() != KEY_LEN {
             return Err("Recovery key must be 64 hexadecimal characters".to_string());
         }
@@ -626,8 +631,8 @@ impl VaultCrypto {
         if blob.len() < 4 + 12 + 16 || &blob[..4] != ATTACHMENT_MAGIC {
             return Err("Invalid encrypted attachment header".to_string());
         }
-        let nonce = Nonce::try_from(&blob[4..16])
-            .map_err(|_| "Invalid attachment nonce".to_string())?;
+        let nonce =
+            Nonce::try_from(&blob[4..16]).map_err(|_| "Invalid attachment nonce".to_string())?;
         let cipher = Aes256Gcm::new_from_slice(master_key.as_ref())
             .map_err(|e| format!("Cipher init error: {}", e))?;
         cipher
@@ -642,7 +647,8 @@ impl VaultCrypto {
         secret: &str,
         use_recovery_code: bool,
     ) -> Result<(String, Zeroizing<[u8; KEY_LEN]>), String> {
-        let raw = fs::read_to_string(path).map_err(|e| format!("Failed reading legacy file: {}", e))?;
+        let raw =
+            fs::read_to_string(path).map_err(|e| format!("Failed reading legacy file: {}", e))?;
         let parsed: LegacyEncryptedVaultFile = serde_json::from_str(&raw)
             .map_err(|e| format!("File is not a valid legacy v2/v3 vault: {}", e))?;
 
@@ -675,7 +681,8 @@ impl VaultCrypto {
             );
 
             let cipher = Aes256Gcm::new_from_slice(derived.as_ref()).map_err(|e| e.to_string())?;
-            let nonce = Nonce::try_from(iv.as_slice()).map_err(|_| "Invalid legacy IV".to_string())?;
+            let nonce =
+                Nonce::try_from(iv.as_slice()).map_err(|_| "Invalid legacy IV".to_string())?;
             let mut mk_vec = cipher
                 .decrypt(&nonce, combined.as_ref())
                 .map_err(|_| "Incorrect legacy vault password".to_string())?;
@@ -717,7 +724,8 @@ impl VaultCrypto {
         combined.extend_from_slice(&tag);
 
         let cipher = Aes256Gcm::new_from_slice(master_key).map_err(|e| e.to_string())?;
-        let nonce = Nonce::try_from(iv.as_slice()).map_err(|_| "Invalid legacy data IV".to_string())?;
+        let nonce =
+            Nonce::try_from(iv.as_slice()).map_err(|_| "Invalid legacy data IV".to_string())?;
         let plaintext = cipher
             .decrypt(&nonce, combined.as_ref())
             .map_err(|_| "Failed to decrypt legacy vault payload".to_string())?;
@@ -763,7 +771,10 @@ mod tests {
         // Correct password unlocks.
         let unlocked = vc.unlock_vault("StrongPassphrase!42").unwrap();
         assert_eq!(unlocked, initial);
-        assert_eq!(vc.get_recovery_code().as_deref(), Some(recovery_code.as_str()));
+        assert_eq!(
+            vc.get_recovery_code().as_deref(),
+            Some(recovery_code.as_str())
+        );
 
         // Recovery key unlock works.
         vc.lock();
@@ -777,15 +788,22 @@ mod tests {
     fn test_v4_change_password_and_rotate_recovery_preserves_attachments() {
         let path = test_vault_path("rekey");
         let mut vc = VaultCrypto::new_with_kdf(&path, 8192, 1, 1);
-        let old_rk = vc.setup_vault("InitialPass#99", r#"{"firearms":[]}"#).unwrap();
+        let old_rk = vc
+            .setup_vault("InitialPass#99", r#"{"firearms":[]}"#)
+            .unwrap();
 
         let sample_attachment = b"binary-tax-stamp-pdf-bytes";
         let enc_attachment = vc.encrypt_bytes(sample_attachment).unwrap();
         assert_eq!(&enc_attachment[..4], ATTACHMENT_MAGIC);
-        assert_eq!(vc.decrypt_bytes(&enc_attachment).unwrap(), sample_attachment);
+        assert_eq!(
+            vc.decrypt_bytes(&enc_attachment).unwrap(),
+            sample_attachment
+        );
 
         // Wrong current password rejected.
-        assert!(vc.change_password("WrongPass!", "UpdatedPass#88", false).is_err());
+        assert!(vc
+            .change_password("WrongPass!", "UpdatedPass#88", false)
+            .is_err());
 
         // Change password + rotate recovery key.
         let new_rk = vc
@@ -801,7 +819,10 @@ mod tests {
 
         // New password unlocks AND previously encrypted attachment still decrypts.
         vc.unlock_vault("UpdatedPass#88").unwrap();
-        assert_eq!(vc.decrypt_bytes(&enc_attachment).unwrap(), sample_attachment);
+        assert_eq!(
+            vc.decrypt_bytes(&enc_attachment).unwrap(),
+            sample_attachment
+        );
 
         // Tampered attachment fails authentication.
         let mut tampered = enc_attachment.clone();
@@ -826,7 +847,12 @@ mod tests {
         rng.fill_bytes(&mut data_iv);
 
         let mut derived = [0u8; 32];
-        pbkdf2::pbkdf2_hmac::<sha2::Sha256>(b"LegacyPass123!", &salt, LEGACY_PBKDF2_ROUNDS, &mut derived);
+        pbkdf2::pbkdf2_hmac::<sha2::Sha256>(
+            b"LegacyPass123!",
+            &salt,
+            LEGACY_PBKDF2_ROUNDS,
+            &mut derived,
+        );
 
         let mk_cipher = Aes256Gcm::new_from_slice(&derived).unwrap();
         let mk_ct = mk_cipher.encrypt(&Nonce::from(iv), mk.as_ref()).unwrap();
@@ -834,7 +860,9 @@ mod tests {
 
         let payload = r#"{"schemaVersion":2,"firearms":[{"id":7,"make":"Glock","model":"19"}]}"#;
         let data_cipher = Aes256Gcm::new_from_slice(&mk).unwrap();
-        let data_ct = data_cipher.encrypt(&Nonce::from(data_iv), payload.as_bytes()).unwrap();
+        let data_ct = data_cipher
+            .encrypt(&Nonce::from(data_iv), payload.as_bytes())
+            .unwrap();
         let (enc_data, data_tag) = data_ct.split_at(data_ct.len() - 16);
 
         let legacy_json = serde_json::json!({
@@ -869,10 +897,13 @@ mod tests {
     fn test_setup_vault_refuses_overwrite_and_validates_kdf_params() {
         let path = test_vault_path("no_overwrite");
         let mut vc = VaultCrypto::new_with_kdf(&path, 8192, 1, 1);
-        vc.setup_vault("OriginalPass#1", r#"{"firearms":[{"id":1}]}"#).unwrap();
+        vc.setup_vault("OriginalPass#1", r#"{"firearms":[{"id":1}]}"#)
+            .unwrap();
 
         let mut vc2 = VaultCrypto::new_with_kdf(&path, 8192, 1, 1);
-        assert!(vc2.setup_vault("OverwriteAttempt#2", r#"{"firearms":[]}"#).is_err());
+        assert!(vc2
+            .setup_vault("OverwriteAttempt#2", r#"{"firearms":[]}"#)
+            .is_err());
 
         vc.lock();
         let unlocked = vc.unlock_vault("OriginalPass#1").unwrap();

@@ -30,8 +30,8 @@ impl LocalFileProtocol {
     /// Parses a `local-file://` URI into a filesystem path and thumbnail flag.
     pub fn resolve_file_path(uri: &tauri::http::Uri) -> (PathBuf, bool) {
         let uri_str = uri.to_string();
-        let is_thumb = uri_str.contains("thumb=1")
-            || uri.query().is_some_and(|q| q.contains("thumb=1"));
+        let is_thumb =
+            uri_str.contains("thumb=1") || uri.query().is_some_and(|q| q.contains("thumb=1"));
 
         let path_part = uri_str.split('?').next().unwrap_or(&uri_str);
         let mut cleaned = path_part;
@@ -110,12 +110,13 @@ impl LocalFileProtocol {
             if let Some(fname) = requested_path.file_name().and_then(|f| f.to_str()) {
                 if let Ok(safe) = AppPaths::sanitize_filename(fname) {
                     let logical_name = safe.strip_suffix(".avenc").unwrap_or(&safe);
-                    let thumb_candidate = AppPaths::get_photos_dir()
-                        .join(format!("thumb_{}.avenc", logical_name));
-                    if thumb_candidate.exists()
-                        && AppPaths::is_allowed_media_path(&thumb_candidate)
+                    let thumb_candidate =
+                        AppPaths::get_photos_dir().join(format!("thumb_{}.avenc", logical_name));
+                    if thumb_candidate.exists() && AppPaths::is_allowed_media_path(&thumb_candidate)
                     {
-                        if let Ok((bytes, _)) = MediaManager::read_media_bytes(&vault, &thumb_candidate) {
+                        if let Ok((bytes, _)) =
+                            MediaManager::read_media_bytes(&vault, &thumb_candidate)
+                        {
                             return Response::builder()
                                 .status(StatusCode::OK)
                                 .header(header::CONTENT_TYPE, "image/png")
@@ -141,8 +142,8 @@ impl LocalFileProtocol {
                     let thumb_bytes = buf.into_inner();
                     if let Some(fname) = logical.file_name().and_then(|f| f.to_str()) {
                         if let Ok(safe) = AppPaths::sanitize_filename(fname) {
-                            let thumb_enc = AppPaths::get_photos_dir()
-                                .join(format!("thumb_{}.avenc", safe));
+                            let thumb_enc =
+                                AppPaths::get_photos_dir().join(format!("thumb_{}.avenc", safe));
                             if let Ok(enc) = vault.encrypt_bytes(&thumb_bytes) {
                                 let _ = std::fs::write(thumb_enc, enc);
                             }

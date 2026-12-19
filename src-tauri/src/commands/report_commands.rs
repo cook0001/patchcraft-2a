@@ -143,7 +143,13 @@ fn str_field(val: &Value, key: &str, fallback: &str) -> String {
     match val.get(key) {
         Some(Value::String(s)) if !s.trim().is_empty() => s.trim().to_string(),
         Some(Value::Number(n)) => n.to_string(),
-        Some(Value::Bool(b)) => if *b { "Yes".to_string() } else { "No".to_string() },
+        Some(Value::Bool(b)) => {
+            if *b {
+                "Yes".to_string()
+            } else {
+                "No".to_string()
+            }
+        }
         _ => fallback.to_string(),
     }
 }
@@ -151,7 +157,11 @@ fn str_field(val: &Value, key: &str, fallback: &str) -> String {
 fn num_field(val: &Value, key: &str) -> f64 {
     match val.get(key) {
         Some(Value::Number(n)) => n.as_f64().unwrap_or(0.0),
-        Some(Value::String(s)) => s.replace(['$', ','], "").trim().parse::<f64>().unwrap_or(0.0),
+        Some(Value::String(s)) => s
+            .replace(['$', ','], "")
+            .trim()
+            .parse::<f64>()
+            .unwrap_or(0.0),
         _ => 0.0,
     }
 }
@@ -278,7 +288,14 @@ impl PdfBuilder {
         let banner_h = 138.0;
         self.ensure_space(banner_h + 10.0);
         let box_y = self.cursor_y - banner_h;
-        if self.draw_image_in_box(raw_bytes, MARGIN_X, box_y + 14.0, CONTENT_W, banner_h - 14.0, 960) {
+        if self.draw_image_in_box(
+            raw_bytes,
+            MARGIN_X,
+            box_y + 14.0,
+            CONTENT_W,
+            banner_h - 14.0,
+            960,
+        ) {
             self.draw_text(
                 MARGIN_X + 2.0,
                 box_y + 3.0,
@@ -420,7 +437,8 @@ impl PdfBuilder {
         if let Some((r, g, b)) = fill_rgb {
             self.current.set_fill_rgb(r, g, b);
         }
-        self.current.set_stroke_rgb(stroke_rgb.0, stroke_rgb.1, stroke_rgb.2);
+        self.current
+            .set_stroke_rgb(stroke_rgb.0, stroke_rgb.1, stroke_rgb.2);
         self.current.set_line_width(line_w);
         self.current
             .rect(rect.x1, rect.y1, rect.x2 - rect.x1, rect.y2 - rect.y1);
@@ -440,21 +458,51 @@ impl PdfBuilder {
 
         let clean_title = sanitize_pdf_text(title);
         let clean_meta = sanitize_pdf_text(right_meta);
-        let title_approx_w = clean_title.len() as f32 * 14.5 * FontStyle::Bold.avg_char_width_ratio();
+        let title_approx_w =
+            clean_title.len() as f32 * 14.5 * FontStyle::Bold.avg_char_width_ratio();
         let meta_approx_w = clean_meta.len() as f32 * 8.5 * FontStyle::Mono.avg_char_width_ratio();
-        let meta_on_title_row = !clean_meta.is_empty() && (title_approx_w + meta_approx_w + 18.0 <= CONTENT_W);
+        let meta_on_title_row =
+            !clean_meta.is_empty() && (title_approx_w + meta_approx_w + 18.0 <= CONTENT_W);
 
-        self.draw_text(MARGIN_X, self.cursor_y, &clean_title, 14.5, FontStyle::Bold, TEXT_DARK);
+        self.draw_text(
+            MARGIN_X,
+            self.cursor_y,
+            &clean_title,
+            14.5,
+            FontStyle::Bold,
+            TEXT_DARK,
+        );
         if meta_on_title_row {
             let rx = (PAGE_W - MARGIN_X - meta_approx_w).max(MARGIN_X + 260.0);
-            self.draw_text(rx, self.cursor_y + 2.0, &clean_meta, 8.5, FontStyle::Mono, TEXT_MUTED);
+            self.draw_text(
+                rx,
+                self.cursor_y + 2.0,
+                &clean_meta,
+                8.5,
+                FontStyle::Mono,
+                TEXT_MUTED,
+            );
         }
         self.cursor_y -= 14.0;
 
-        self.draw_text(MARGIN_X, self.cursor_y, subtitle, 8.5, FontStyle::Regular, TEXT_MUTED);
+        self.draw_text(
+            MARGIN_X,
+            self.cursor_y,
+            subtitle,
+            8.5,
+            FontStyle::Regular,
+            TEXT_MUTED,
+        );
         if !clean_meta.is_empty() && !meta_on_title_row {
             let rx = (PAGE_W - MARGIN_X - meta_approx_w).max(MARGIN_X + 240.0);
-            self.draw_text(rx, self.cursor_y, &clean_meta, 8.2, FontStyle::Mono, TEXT_MUTED);
+            self.draw_text(
+                rx,
+                self.cursor_y,
+                &clean_meta,
+                8.2,
+                FontStyle::Mono,
+                TEXT_MUTED,
+            );
         }
         self.cursor_y -= 8.0;
 
@@ -505,7 +553,12 @@ impl PdfBuilder {
             let top_y = self.cursor_y;
             let bottom_y = top_y - row_h + 4.0;
             self.draw_stroked_rect(
-                Rect::new(MARGIN_X, bottom_y, MARGIN_X + CONTENT_W, bottom_y + row_h - 4.0),
+                Rect::new(
+                    MARGIN_X,
+                    bottom_y,
+                    MARGIN_X + CONTENT_W,
+                    bottom_y + row_h - 4.0,
+                ),
                 0.5,
                 None,
                 RULE_GRAY,
@@ -582,7 +635,12 @@ impl PdfBuilder {
 
         if rows.is_empty() {
             self.draw_stroked_rect(
-                Rect::new(MARGIN_X, self.cursor_y - 20.0, MARGIN_X + CONTENT_W, self.cursor_y),
+                Rect::new(
+                    MARGIN_X,
+                    self.cursor_y - 20.0,
+                    MARGIN_X + CONTENT_W,
+                    self.cursor_y,
+                ),
                 0.5,
                 None,
                 RULE_GRAY,
@@ -616,7 +674,11 @@ impl PdfBuilder {
             }
 
             let bottom_y = self.cursor_y - row_h;
-            let fill = if row_idx % 2 == 1 { Some(FILL_LIGHT) } else { None };
+            let fill = if row_idx % 2 == 1 {
+                Some(FILL_LIGHT)
+            } else {
+                None
+            };
             self.draw_stroked_rect(
                 Rect::new(MARGIN_X, bottom_y, MARGIN_X + CONTENT_W, bottom_y + row_h),
                 0.4,
@@ -730,7 +792,12 @@ impl PdfBuilder {
             content.show(Str(self.footer_left.as_bytes()));
             content.end_text();
 
-            let right_str = format!("{}  |  Page {} of {}", self.footer_right, idx + 1, total_pages);
+            let right_str = format!(
+                "{}  |  Page {} of {}",
+                self.footer_right,
+                idx + 1,
+                total_pages
+            );
             let approx_w = right_str.len() as f32 * 7.2 * 0.52;
             let rx = (PAGE_W - MARGIN_X - approx_w).max(MARGIN_X + 220.0);
             content.begin_text();
@@ -814,9 +881,16 @@ where
         "work_order_number",
         &format!("WO-{}", chrono::Utc::now().format("%Y%m%d")),
     );
-    let date = str_field(data, "date", &chrono::Utc::now().format("%Y-%m-%d").to_string());
+    let date = str_field(
+        data,
+        "date",
+        &chrono::Utc::now().format("%Y-%m-%d").to_string(),
+    );
     let armorer = str_field(data, "armorer_name", "Vault Armorer");
-    let mask = data.get("maskSerials").and_then(|v| v.as_bool()).unwrap_or(false);
+    let mask = data
+        .get("maskSerials")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
 
     let firearm = data.get("firearm").cloned().unwrap_or(Value::Null);
     let service = data.get("service_item").cloned().unwrap_or(Value::Null);
@@ -870,9 +944,15 @@ where
     doc.add_section_heading("SERVICE PERFORMED");
     doc.add_kv_grid(
         &[
-            ("TASK", str_field(&service, "task_name", "Scheduled Service")),
+            (
+                "TASK",
+                str_field(&service, "task_name", "Scheduled Service"),
+            ),
             ("CATEGORY", str_field(&service, "category", "Maintenance")),
-            ("COMPLETED DATE", str_field(&service, "completed_date", &date)),
+            (
+                "COMPLETED DATE",
+                str_field(&service, "completed_date", &date),
+            ),
             ("SERVICE COST", format_money(num_field(&service, "cost"))),
         ],
         4,
@@ -959,9 +1039,16 @@ pub fn render_armory_binder_pdf_with_loader<F>(data: &Value, load_image: F) -> V
 where
     F: Fn(&str) -> Option<Vec<u8>>,
 {
-    let date = str_field(data, "date", &chrono::Utc::now().format("%Y-%m-%d").to_string());
+    let date = str_field(
+        data,
+        "date",
+        &chrono::Utc::now().format("%Y-%m-%d").to_string(),
+    );
     let owner = str_field(data, "owner_name", "ArmoryVault Holder");
-    let mask = data.get("maskSerials").and_then(|v| v.as_bool()).unwrap_or(false);
+    let mask = data
+        .get("maskSerials")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
 
     let firearms = data
         .get("firearms")
@@ -1030,7 +1117,10 @@ where
     } else if let Some(n) = data.get("totalValue").and_then(|v| v.as_f64()) {
         format_money(n)
     } else {
-        let sum: f64 = firearms.iter().map(|f| num_field(f, "purchase_price")).sum::<f64>()
+        let sum: f64 = firearms
+            .iter()
+            .map(|f| num_field(f, "purchase_price"))
+            .sum::<f64>()
             + accessories
                 .iter()
                 .map(|a| acc_unit_value(a) * num_field(a, "quantity").max(1.0))
@@ -1103,13 +1193,9 @@ where
         .map(|f| {
             let price_fmt = format_money(num_field(f, "purchase_price"));
             vec![
-                format!(
-                    "{} {}",
-                    str_field(f, "make", ""),
-                    str_field(f, "model", "")
-                )
-                .trim()
-                .to_string(),
+                format!("{} {}", str_field(f, "make", ""), str_field(f, "model", ""))
+                    .trim()
+                    .to_string(),
                 str_field(f, "caliber", "N/A"),
                 mask_serial(&str_field(f, "serial_number", ""), mask),
                 str_field(f, "condition", "N/A"),
@@ -1119,7 +1205,14 @@ where
         })
         .collect();
     doc.add_table(
-        &["Make & Model", "Caliber", "Serial Number", "Condition", "Acquired", "Value"],
+        &[
+            "Make & Model",
+            "Caliber",
+            "Serial Number",
+            "Condition",
+            "Acquired",
+            "Value",
+        ],
         &[2.4, 1.1, 1.5, 1.0, 1.0, 1.0],
         &firearm_rows,
     );
@@ -1309,7 +1402,11 @@ where
     let date = str_field(
         data,
         "sold_date",
-        &str_field(data, "date", &chrono::Utc::now().format("%Y-%m-%d").to_string()),
+        &str_field(
+            data,
+            "date",
+            &chrono::Utc::now().format("%Y-%m-%d").to_string(),
+        ),
     );
     let doc_id = str_field(
         data,
@@ -1373,14 +1470,23 @@ where
     doc.add_kv_grid(
         &[
             ("SELLER FULL NAME", str_field(data, "seller_name", "")),
-            ("BUYER / TRANSFEREE FULL NAME", str_field(data, "sold_to_name", "")),
+            (
+                "BUYER / TRANSFEREE FULL NAME",
+                str_field(data, "sold_to_name", ""),
+            ),
         ],
         2,
     );
     doc.add_kv_grid(
         &[
-            ("SELLER ADDRESS / ID / FFL", str_field(data, "seller_address", "")),
-            ("BUYER ADDRESS / ID / FFL", str_field(data, "buyer_address", "")),
+            (
+                "SELLER ADDRESS / ID / FFL",
+                str_field(data, "seller_address", ""),
+            ),
+            (
+                "BUYER ADDRESS / ID / FFL",
+                str_field(data, "buyer_address", ""),
+            ),
         ],
         2,
     );
@@ -1405,7 +1511,11 @@ where
     doc.finish()
 }
 
-fn save_pdf_dialog(title: &str, default_name: &str, pdf_bytes: &[u8]) -> Result<Option<String>, String> {
+fn save_pdf_dialog(
+    title: &str,
+    default_name: &str,
+    pdf_bytes: &[u8],
+) -> Result<Option<String>, String> {
     let picked = rfd::FileDialog::new()
         .set_title(title)
         .set_file_name(default_name)
@@ -1602,8 +1712,11 @@ mod tests {
         // Synthesize a tiny valid PNG in memory to verify JPEG XObject embedding.
         let mut png_bytes = Vec::new();
         let img = RgbImage::from_fn(24, 16, |x, y| Rgb([(x * 10) as u8, (y * 15) as u8, 120]));
-        img.write_to(&mut std::io::Cursor::new(&mut png_bytes), image::ImageFormat::Png)
-            .unwrap();
+        img.write_to(
+            &mut std::io::Cursor::new(&mut png_bytes),
+            image::ImageFormat::Png,
+        )
+        .unwrap();
 
         let data = json!({
             "date": "2026-11-29",

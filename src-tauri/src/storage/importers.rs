@@ -17,7 +17,10 @@ pub fn normalize_key(s: &str) -> String {
 }
 
 /// Helper to search a JSON map for a string value matching any given synonyms.
-pub fn find_val_by_synonyms(map: &serde_json::Map<String, Value>, synonyms: &[&str]) -> Option<String> {
+pub fn find_val_by_synonyms(
+    map: &serde_json::Map<String, Value>,
+    synonyms: &[&str],
+) -> Option<String> {
     for syn in synonyms {
         let norm_syn = normalize_key(syn);
         for (k, v) in map {
@@ -41,7 +44,10 @@ pub fn find_val_by_synonyms(map: &serde_json::Map<String, Value>, synonyms: &[&s
 }
 
 /// Helper to parse currency or numeric strings/values into f64.
-pub fn find_num_by_synonyms(map: &serde_json::Map<String, Value>, synonyms: &[&str]) -> Option<f64> {
+pub fn find_num_by_synonyms(
+    map: &serde_json::Map<String, Value>,
+    synonyms: &[&str],
+) -> Option<f64> {
     for syn in synonyms {
         let norm_syn = normalize_key(syn);
         for (k, v) in map {
@@ -64,7 +70,9 @@ pub fn find_num_by_synonyms(map: &serde_json::Map<String, Value>, synonyms: &[&s
 
 /// Helper to find a table in SQLite master case-insensitively across multiple candidate synonyms.
 pub fn find_matching_table(conn: &Connection, candidates: &[&str]) -> Option<String> {
-    let mut stmt = match conn.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'") {
+    let mut stmt = match conn
+        .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")
+    {
         Ok(s) => s,
         Err(_) => return None,
     };
@@ -120,13 +128,19 @@ fn remap_id_array(val: &mut serde_json::Map<String, Value>, key: &str, id_map: &
     }
 }
 
-fn remap_accessory_mounts(acc_obj: &mut serde_json::Map<String, Value>, firearm_id_map: &HashMap<i64, i64>) {
+fn remap_accessory_mounts(
+    acc_obj: &mut serde_json::Map<String, Value>,
+    firearm_id_map: &HashMap<i64, i64>,
+) {
     if firearm_id_map.is_empty() {
         return;
     }
     if let Some(fid) = acc_obj.get("mountedOnFirearmId").and_then(|v| v.as_i64()) {
         if let Some(&new_fid) = firearm_id_map.get(&fid) {
-            acc_obj.insert("mountedOnFirearmId".to_string(), Value::Number(new_fid.into()));
+            acc_obj.insert(
+                "mountedOnFirearmId".to_string(),
+                Value::Number(new_fid.into()),
+            );
         }
     }
     if let Some(mounts) = acc_obj.get_mut("mounts").and_then(|v| v.as_array_mut()) {
@@ -151,7 +165,10 @@ fn remap_accessory_mounts(acc_obj: &mut serde_json::Map<String, Value>, firearm_
 /// translating table names and column schemas from competitor software (MyGunDB, GunSafe, GunLog, Gun Tracker, etc.)
 pub fn import_sqlite(dest_conn: &mut Connection, source_path: &Path) -> Result<usize, String> {
     if !source_path.exists() {
-        return Err(format!("Source database file not found: {}", source_path.display()));
+        return Err(format!(
+            "Source database file not found: {}",
+            source_path.display()
+        ));
     }
 
     let src_conn = Connection::open_with_flags(source_path, OpenFlags::SQLITE_OPEN_READ_ONLY)
@@ -165,16 +182,29 @@ pub fn import_sqlite(dest_conn: &mut Connection, source_path: &Path) -> Result<u
     let mut comp_id_map: HashMap<i64, i64> = HashMap::new();
 
     // 1. Firearms Table Detection & Migration
-    let firearm_cands = &["firearms", "guns", "weapons", "firearm", "gun_inventory", "inventory", "armory", "arms"];
+    let firearm_cands = &[
+        "firearms",
+        "guns",
+        "weapons",
+        "firearm",
+        "gun_inventory",
+        "inventory",
+        "armory",
+        "arms",
+    ];
     if let Some(table_name) = find_matching_table(&src_conn, firearm_cands) {
         let mut cur_max_id: i64 = tx
-            .query_row("SELECT COALESCE(MAX(id), 0) FROM firearms", [], |r| r.get(0))
+            .query_row("SELECT COALESCE(MAX(id), 0) FROM firearms", [], |r| {
+                r.get(0)
+            })
             .unwrap_or(0);
 
         let query = format!("SELECT * FROM \"{}\"", table_name);
         let mut stmt = src_conn.prepare(&query).map_err(|e| e.to_string())?;
         let col_names: Vec<String> = stmt.column_names().map(|s| s.to_string()).collect();
-        let data_idx = col_names.iter().position(|c| c.eq_ignore_ascii_case("data"));
+        let data_idx = col_names
+            .iter()
+            .position(|c| c.eq_ignore_ascii_case("data"));
 
         let mut rows_to_insert = Vec::new();
 
@@ -185,7 +215,8 @@ pub fn import_sqlite(dest_conn: &mut Connection, source_path: &Path) -> Result<u
                 if let Ok(raw_str) = row.get::<_, String>(idx) {
                     if let Ok(mut parsed_obj) = serde_json::from_str::<Value>(&raw_str) {
                         if parsed_obj.is_object() {
-                            let orig_id = parsed_obj.get("id").and_then(|v| v.as_i64()).unwrap_or(0);
+                            let orig_id =
+                                parsed_obj.get("id").and_then(|v| v.as_i64()).unwrap_or(0);
                             cur_max_id += 1;
                             let id = cur_max_id;
                             if orig_id > 0 {
@@ -194,10 +225,22 @@ pub fn import_sqlite(dest_conn: &mut Connection, source_path: &Path) -> Result<u
                             if let Some(obj) = parsed_obj.as_object_mut() {
                                 obj.insert("id".to_string(), Value::Number(id.into()));
                             }
-                            let make = parsed_obj.get("make").and_then(|v| v.as_str()).map(|s| s.to_string());
-                            let model = parsed_obj.get("model").and_then(|v| v.as_str()).map(|s| s.to_string());
-                            let serial = parsed_obj.get("serial_number").and_then(|v| v.as_str()).map(|s| s.to_string());
-                            let caliber = parsed_obj.get("caliber").and_then(|v| v.as_str()).map(|s| s.to_string());
+                            let make = parsed_obj
+                                .get("make")
+                                .and_then(|v| v.as_str())
+                                .map(|s| s.to_string());
+                            let model = parsed_obj
+                                .get("model")
+                                .and_then(|v| v.as_str())
+                                .map(|s| s.to_string());
+                            let serial = parsed_obj
+                                .get("serial_number")
+                                .and_then(|v| v.as_str())
+                                .map(|s| s.to_string());
+                            let caliber = parsed_obj
+                                .get("caliber")
+                                .and_then(|v| v.as_str())
+                                .map(|s| s.to_string());
                             let data_str = serde_json::to_string(&parsed_obj).unwrap_or(raw_str);
                             rows_to_insert.push((id, make, model, serial, caliber, data_str));
                             continue;
@@ -215,14 +258,19 @@ pub fn import_sqlite(dest_conn: &mut Connection, source_path: &Path) -> Result<u
                         rusqlite::types::Type::Null => Value::Null,
                         rusqlite::types::Type::Integer => {
                             let n: i64 = row.get(i).unwrap_or(0);
-                            if name.eq_ignore_ascii_case("id") || name.eq_ignore_ascii_case("gun_id") || name.eq_ignore_ascii_case("firearm_id") {
+                            if name.eq_ignore_ascii_case("id")
+                                || name.eq_ignore_ascii_case("gun_id")
+                                || name.eq_ignore_ascii_case("firearm_id")
+                            {
                                 row_id = n;
                             }
                             Value::Number(n.into())
                         }
                         rusqlite::types::Type::Real => {
                             let f: f64 = row.get(i).unwrap_or(0.0);
-                            serde_json::Number::from_f64(f).map(Value::Number).unwrap_or(Value::Null)
+                            serde_json::Number::from_f64(f)
+                                .map(Value::Number)
+                                .unwrap_or(Value::Null)
                         }
                         rusqlite::types::Type::Text => {
                             let s: String = row.get(i).unwrap_or_default();
@@ -235,36 +283,190 @@ pub fn import_sqlite(dest_conn: &mut Connection, source_path: &Path) -> Result<u
             }
 
             // Map competitor synonyms to canonical fields
-            let make = find_val_by_synonyms(&map, &[
-                "make", "manufacturer", "mfg", "brand", "builder", "maker",
-                "manufacturer and/or importer", "importer", "gun manufacturer"
-            ]);
-            let model = find_val_by_synonyms(&map, &[
-                "model", "model name", "firearm model", "gun model", "name",
-                "item", "firearm name", "gun name", "item name", "firearm"
-            ]);
-            let serial = find_val_by_synonyms(&map, &[
-                "serial number", "serial", "serial no", "serial no.", "serial #",
-                "sn", "s n", "serialno", "serialnum", "serial_no", "ser no", "ser no.", "ser#"
-            ]);
-            let caliber = find_val_by_synonyms(&map, &[
-                "caliber", "cal", "gauge", "chambering", "bore", "caliber / gauge",
-                "caliber/gauge", "cal / gauge", "cal/gauge", "caliber or gauge"
-            ]);
-            let firearm_type = find_val_by_synonyms(&map, &["firearm type", "type", "category", "classification", "kind", "gun type", "weapon type"]);
-            let action_type = find_val_by_synonyms(&map, &["action type", "action", "mechanism", "operating system"]);
-            let barrel_length = find_val_by_synonyms(&map, &["barrel length", "barrel", "bbl", "barrel len", "length"]);
-            let condition = find_val_by_synonyms(&map, &["condition", "grade", "state", "quality", "grading"]);
-            let finish = find_val_by_synonyms(&map, &["finish", "color", "coating", "metal finish"]);
-            let purchase_date = find_val_by_synonyms(&map, &["purchase date", "acquisition date", "acquired date", "date acquired", "date purchased", "buy date", "date of acquisition", "acquired on"]);
-            let purchase_price = find_num_by_synonyms(&map, &["purchase price", "cost", "price", "acquisition cost", "amount paid", "purchase cost", "acquisition price", "acquired cost"]);
-            let purchased_from = find_val_by_synonyms(&map, &["purchased from", "acquired from", "seller", "dealer", "vendor", "store", "shop", "ffl", "source", "name and address of person from whom acquired"]);
-            let round_count = find_num_by_synonyms(&map, &["round count", "rounds fired", "rounds", "shot count", "total rounds", "shots fired"]).map(|f| f as i64);
-            let notes = find_val_by_synonyms(&map, &["notes", "comments", "description", "remarks", "memo", "details"]);
-            let is_sold = find_val_by_synonyms(&map, &["is sold", "sold", "disposed", "status"]).map(|s| s.to_lowercase() == "sold" || s.to_lowercase() == "true" || s == "1");
-            let sold_date = find_val_by_synonyms(&map, &["sold date", "disposition date", "date sold", "date of disposition"]);
-            let sold_price = find_num_by_synonyms(&map, &["sold price", "disposition price", "sale price", "amount received", "disposition amount", "transfer price"]);
-            let sold_to_name = find_val_by_synonyms(&map, &["sold to name", "sold to", "buyer", "disposition to", "purchaser", "transferee", "name and address of person to whom transferred"]);
+            let make = find_val_by_synonyms(
+                &map,
+                &[
+                    "make",
+                    "manufacturer",
+                    "mfg",
+                    "brand",
+                    "builder",
+                    "maker",
+                    "manufacturer and/or importer",
+                    "importer",
+                    "gun manufacturer",
+                ],
+            );
+            let model = find_val_by_synonyms(
+                &map,
+                &[
+                    "model",
+                    "model name",
+                    "firearm model",
+                    "gun model",
+                    "name",
+                    "item",
+                    "firearm name",
+                    "gun name",
+                    "item name",
+                    "firearm",
+                ],
+            );
+            let serial = find_val_by_synonyms(
+                &map,
+                &[
+                    "serial number",
+                    "serial",
+                    "serial no",
+                    "serial no.",
+                    "serial #",
+                    "sn",
+                    "s n",
+                    "serialno",
+                    "serialnum",
+                    "serial_no",
+                    "ser no",
+                    "ser no.",
+                    "ser#",
+                ],
+            );
+            let caliber = find_val_by_synonyms(
+                &map,
+                &[
+                    "caliber",
+                    "cal",
+                    "gauge",
+                    "chambering",
+                    "bore",
+                    "caliber / gauge",
+                    "caliber/gauge",
+                    "cal / gauge",
+                    "cal/gauge",
+                    "caliber or gauge",
+                ],
+            );
+            let firearm_type = find_val_by_synonyms(
+                &map,
+                &[
+                    "firearm type",
+                    "type",
+                    "category",
+                    "classification",
+                    "kind",
+                    "gun type",
+                    "weapon type",
+                ],
+            );
+            let action_type = find_val_by_synonyms(
+                &map,
+                &["action type", "action", "mechanism", "operating system"],
+            );
+            let barrel_length = find_val_by_synonyms(
+                &map,
+                &["barrel length", "barrel", "bbl", "barrel len", "length"],
+            );
+            let condition =
+                find_val_by_synonyms(&map, &["condition", "grade", "state", "quality", "grading"]);
+            let finish =
+                find_val_by_synonyms(&map, &["finish", "color", "coating", "metal finish"]);
+            let purchase_date = find_val_by_synonyms(
+                &map,
+                &[
+                    "purchase date",
+                    "acquisition date",
+                    "acquired date",
+                    "date acquired",
+                    "date purchased",
+                    "buy date",
+                    "date of acquisition",
+                    "acquired on",
+                ],
+            );
+            let purchase_price = find_num_by_synonyms(
+                &map,
+                &[
+                    "purchase price",
+                    "cost",
+                    "price",
+                    "acquisition cost",
+                    "amount paid",
+                    "purchase cost",
+                    "acquisition price",
+                    "acquired cost",
+                ],
+            );
+            let purchased_from = find_val_by_synonyms(
+                &map,
+                &[
+                    "purchased from",
+                    "acquired from",
+                    "seller",
+                    "dealer",
+                    "vendor",
+                    "store",
+                    "shop",
+                    "ffl",
+                    "source",
+                    "name and address of person from whom acquired",
+                ],
+            );
+            let round_count = find_num_by_synonyms(
+                &map,
+                &[
+                    "round count",
+                    "rounds fired",
+                    "rounds",
+                    "shot count",
+                    "total rounds",
+                    "shots fired",
+                ],
+            )
+            .map(|f| f as i64);
+            let notes = find_val_by_synonyms(
+                &map,
+                &[
+                    "notes",
+                    "comments",
+                    "description",
+                    "remarks",
+                    "memo",
+                    "details",
+                ],
+            );
+            let is_sold = find_val_by_synonyms(&map, &["is sold", "sold", "disposed", "status"])
+                .map(|s| s.to_lowercase() == "sold" || s.to_lowercase() == "true" || s == "1");
+            let sold_date = find_val_by_synonyms(
+                &map,
+                &[
+                    "sold date",
+                    "disposition date",
+                    "date sold",
+                    "date of disposition",
+                ],
+            );
+            let sold_price = find_num_by_synonyms(
+                &map,
+                &[
+                    "sold price",
+                    "disposition price",
+                    "sale price",
+                    "amount received",
+                    "disposition amount",
+                    "transfer price",
+                ],
+            );
+            let sold_to_name = find_val_by_synonyms(
+                &map,
+                &[
+                    "sold to name",
+                    "sold to",
+                    "buyer",
+                    "disposition to",
+                    "purchaser",
+                    "transferee",
+                    "name and address of person to whom transferred",
+                ],
+            );
 
             cur_max_id += 1;
             let id = cur_max_id;
@@ -274,24 +476,70 @@ pub fn import_sqlite(dest_conn: &mut Connection, source_path: &Path) -> Result<u
 
             // Inject canonical attributes into map
             map.insert("id".to_string(), Value::Number(id.into()));
-            if let Some(ref m) = make { map.insert("make".to_string(), Value::String(m.clone())); }
-            if let Some(ref m) = model { map.insert("model".to_string(), Value::String(m.clone())); }
-            if let Some(ref s) = serial { map.insert("serial_number".to_string(), Value::String(s.clone())); }
-            if let Some(ref c) = caliber { map.insert("caliber".to_string(), Value::String(c.clone())); }
-            if let Some(ref t) = firearm_type { map.insert("firearm_type".to_string(), Value::String(t.clone())); }
-            if let Some(ref a) = action_type { map.insert("action_type".to_string(), Value::String(a.clone())); }
-            if let Some(ref b) = barrel_length { map.insert("barrel_length".to_string(), Value::String(b.clone())); }
-            if let Some(ref c) = condition { map.insert("condition".to_string(), Value::String(c.clone())); }
-            if let Some(ref f) = finish { map.insert("finish".to_string(), Value::String(f.clone())); }
-            if let Some(ref p) = purchase_date { map.insert("purchase_date".to_string(), Value::String(p.clone())); }
-            if let Some(p) = purchase_price { map.insert("purchase_price".to_string(), serde_json::Number::from_f64(p).map(Value::Number).unwrap_or(Value::Null)); }
-            if let Some(ref p) = purchased_from { map.insert("purchased_from".to_string(), Value::String(p.clone())); }
-            if let Some(r) = round_count { map.insert("round_count".to_string(), Value::Number(r.into())); }
-            if let Some(ref n) = notes { map.insert("notes".to_string(), Value::String(n.clone())); }
-            if let Some(s) = is_sold { map.insert("is_sold".to_string(), Value::Bool(s)); }
-            if let Some(ref d) = sold_date { map.insert("sold_date".to_string(), Value::String(d.clone())); }
-            if let Some(p) = sold_price { map.insert("sold_price".to_string(), serde_json::Number::from_f64(p).map(Value::Number).unwrap_or(Value::Null)); }
-            if let Some(ref b) = sold_to_name { map.insert("sold_to_name".to_string(), Value::String(b.clone())); }
+            if let Some(ref m) = make {
+                map.insert("make".to_string(), Value::String(m.clone()));
+            }
+            if let Some(ref m) = model {
+                map.insert("model".to_string(), Value::String(m.clone()));
+            }
+            if let Some(ref s) = serial {
+                map.insert("serial_number".to_string(), Value::String(s.clone()));
+            }
+            if let Some(ref c) = caliber {
+                map.insert("caliber".to_string(), Value::String(c.clone()));
+            }
+            if let Some(ref t) = firearm_type {
+                map.insert("firearm_type".to_string(), Value::String(t.clone()));
+            }
+            if let Some(ref a) = action_type {
+                map.insert("action_type".to_string(), Value::String(a.clone()));
+            }
+            if let Some(ref b) = barrel_length {
+                map.insert("barrel_length".to_string(), Value::String(b.clone()));
+            }
+            if let Some(ref c) = condition {
+                map.insert("condition".to_string(), Value::String(c.clone()));
+            }
+            if let Some(ref f) = finish {
+                map.insert("finish".to_string(), Value::String(f.clone()));
+            }
+            if let Some(ref p) = purchase_date {
+                map.insert("purchase_date".to_string(), Value::String(p.clone()));
+            }
+            if let Some(p) = purchase_price {
+                map.insert(
+                    "purchase_price".to_string(),
+                    serde_json::Number::from_f64(p)
+                        .map(Value::Number)
+                        .unwrap_or(Value::Null),
+                );
+            }
+            if let Some(ref p) = purchased_from {
+                map.insert("purchased_from".to_string(), Value::String(p.clone()));
+            }
+            if let Some(r) = round_count {
+                map.insert("round_count".to_string(), Value::Number(r.into()));
+            }
+            if let Some(ref n) = notes {
+                map.insert("notes".to_string(), Value::String(n.clone()));
+            }
+            if let Some(s) = is_sold {
+                map.insert("is_sold".to_string(), Value::Bool(s));
+            }
+            if let Some(ref d) = sold_date {
+                map.insert("sold_date".to_string(), Value::String(d.clone()));
+            }
+            if let Some(p) = sold_price {
+                map.insert(
+                    "sold_price".to_string(),
+                    serde_json::Number::from_f64(p)
+                        .map(Value::Number)
+                        .unwrap_or(Value::Null),
+                );
+            }
+            if let Some(ref b) = sold_to_name {
+                map.insert("sold_to_name".to_string(), Value::String(b.clone()));
+            }
 
             let data_str = serde_json::to_string(&Value::Object(map)).unwrap_or_default();
             rows_to_insert.push((id, make, model, serial, caliber, data_str));
@@ -307,7 +555,14 @@ pub fn import_sqlite(dest_conn: &mut Connection, source_path: &Path) -> Result<u
     }
 
     // 2. Ammo Table Detection & Migration
-    let ammo_cands = &["ammo", "ammunition", "ammo_inventory", "cartridges", "ammos", "ammunitions"];
+    let ammo_cands = &[
+        "ammo",
+        "ammunition",
+        "ammo_inventory",
+        "cartridges",
+        "ammos",
+        "ammunitions",
+    ];
     if let Some(table_name) = find_matching_table(&src_conn, ammo_cands) {
         let mut cur_max_id: i64 = tx
             .query_row("SELECT COALESCE(MAX(id), 0) FROM ammo", [], |r| r.get(0))
@@ -316,7 +571,9 @@ pub fn import_sqlite(dest_conn: &mut Connection, source_path: &Path) -> Result<u
         let query = format!("SELECT * FROM \"{}\"", table_name);
         let mut stmt = src_conn.prepare(&query).map_err(|e| e.to_string())?;
         let col_names: Vec<String> = stmt.column_names().map(|s| s.to_string()).collect();
-        let data_idx = col_names.iter().position(|c| c.eq_ignore_ascii_case("data"));
+        let data_idx = col_names
+            .iter()
+            .position(|c| c.eq_ignore_ascii_case("data"));
 
         let mut rows_to_insert = Vec::new();
         let mut cursor = stmt.query([]).map_err(|e| e.to_string())?;
@@ -325,7 +582,8 @@ pub fn import_sqlite(dest_conn: &mut Connection, source_path: &Path) -> Result<u
                 if let Ok(raw_str) = row.get::<_, String>(idx) {
                     if let Ok(mut parsed_obj) = serde_json::from_str::<Value>(&raw_str) {
                         if parsed_obj.is_object() {
-                            let orig_id = parsed_obj.get("id").and_then(|v| v.as_i64()).unwrap_or(0);
+                            let orig_id =
+                                parsed_obj.get("id").and_then(|v| v.as_i64()).unwrap_or(0);
                             cur_max_id += 1;
                             let id = cur_max_id;
                             if orig_id > 0 {
@@ -334,9 +592,20 @@ pub fn import_sqlite(dest_conn: &mut Connection, source_path: &Path) -> Result<u
                             if let Some(obj) = parsed_obj.as_object_mut() {
                                 obj.insert("id".to_string(), Value::Number(id.into()));
                             }
-                            let cal = parsed_obj.get("caliber").and_then(|v| v.as_str()).map(|s| s.to_string());
-                            let brand = parsed_obj.get("brand").or_else(|| parsed_obj.get("manufacturer")).and_then(|v| v.as_str()).map(|s| s.to_string());
-                            let btype = parsed_obj.get("bullet_type").or_else(|| parsed_obj.get("bulletType")).and_then(|v| v.as_str()).map(|s| s.to_string());
+                            let cal = parsed_obj
+                                .get("caliber")
+                                .and_then(|v| v.as_str())
+                                .map(|s| s.to_string());
+                            let brand = parsed_obj
+                                .get("brand")
+                                .or_else(|| parsed_obj.get("manufacturer"))
+                                .and_then(|v| v.as_str())
+                                .map(|s| s.to_string());
+                            let btype = parsed_obj
+                                .get("bullet_type")
+                                .or_else(|| parsed_obj.get("bulletType"))
+                                .and_then(|v| v.as_str())
+                                .map(|s| s.to_string());
                             let data_str = serde_json::to_string(&parsed_obj).unwrap_or(raw_str);
                             rows_to_insert.push((id, cal, brand, btype, data_str));
                             continue;
@@ -353,24 +622,72 @@ pub fn import_sqlite(dest_conn: &mut Connection, source_path: &Path) -> Result<u
                         rusqlite::types::Type::Null => Value::Null,
                         rusqlite::types::Type::Integer => {
                             let n: i64 = row.get(i).unwrap_or(0);
-                            if name.eq_ignore_ascii_case("id") { row_id = n; }
+                            if name.eq_ignore_ascii_case("id") {
+                                row_id = n;
+                            }
                             Value::Number(n.into())
                         }
                         rusqlite::types::Type::Real => {
                             let f: f64 = row.get(i).unwrap_or(0.0);
-                            serde_json::Number::from_f64(f).map(Value::Number).unwrap_or(Value::Null)
+                            serde_json::Number::from_f64(f)
+                                .map(Value::Number)
+                                .unwrap_or(Value::Null)
                         }
-                        rusqlite::types::Type::Text => Value::String(row.get(i).unwrap_or_default()),
+                        rusqlite::types::Type::Text => {
+                            Value::String(row.get(i).unwrap_or_default())
+                        }
                         rusqlite::types::Type::Blob => Value::Null,
                     };
                     map.insert(name.clone(), jval);
                 }
             }
 
-            let caliber = find_val_by_synonyms(&map, &["caliber", "cal", "gauge", "cartridge", "chambering", "caliber / gauge"]);
-            let brand = find_val_by_synonyms(&map, &["brand", "manufacturer", "mfg", "make", "brand name", "ammo manufacturer"]);
-            let bullet_type = find_val_by_synonyms(&map, &["bullet type", "bullet_type", "bulletType", "bullet style", "bullet design", "type"]);
-            let round_count = find_num_by_synonyms(&map, &["quantity", "round count", "rounds", "count", "current stock", "inventory", "in stock rounds"]).map(|f| f as i64);
+            let caliber = find_val_by_synonyms(
+                &map,
+                &[
+                    "caliber",
+                    "cal",
+                    "gauge",
+                    "cartridge",
+                    "chambering",
+                    "caliber / gauge",
+                ],
+            );
+            let brand = find_val_by_synonyms(
+                &map,
+                &[
+                    "brand",
+                    "manufacturer",
+                    "mfg",
+                    "make",
+                    "brand name",
+                    "ammo manufacturer",
+                ],
+            );
+            let bullet_type = find_val_by_synonyms(
+                &map,
+                &[
+                    "bullet type",
+                    "bullet_type",
+                    "bulletType",
+                    "bullet style",
+                    "bullet design",
+                    "type",
+                ],
+            );
+            let round_count = find_num_by_synonyms(
+                &map,
+                &[
+                    "quantity",
+                    "round count",
+                    "rounds",
+                    "count",
+                    "current stock",
+                    "inventory",
+                    "in stock rounds",
+                ],
+            )
+            .map(|f| f as i64);
 
             cur_max_id += 1;
             let id = cur_max_id;
@@ -382,7 +699,9 @@ pub fn import_sqlite(dest_conn: &mut Connection, source_path: &Path) -> Result<u
             if !map.contains_key("type") {
                 map.insert("type".to_string(), Value::String("factory".to_string()));
             }
-            if let Some(ref c) = caliber { map.insert("caliber".to_string(), Value::String(c.clone())); }
+            if let Some(ref c) = caliber {
+                map.insert("caliber".to_string(), Value::String(c.clone()));
+            }
             if let Some(ref b) = brand {
                 map.insert("brand".to_string(), Value::String(b.clone()));
                 map.insert("manufacturer".to_string(), Value::String(b.clone()));
@@ -413,16 +732,28 @@ pub fn import_sqlite(dest_conn: &mut Connection, source_path: &Path) -> Result<u
     }
 
     // 3. Accessories Table Detection & Migration
-    let acc_cands = &["accessories", "gear", "attachments", "optics", "accessory", "parts", "equipment"];
+    let acc_cands = &[
+        "accessories",
+        "gear",
+        "attachments",
+        "optics",
+        "accessory",
+        "parts",
+        "equipment",
+    ];
     if let Some(table_name) = find_matching_table(&src_conn, acc_cands) {
         let mut cur_max_id: i64 = tx
-            .query_row("SELECT COALESCE(MAX(id), 0) FROM accessories", [], |r| r.get(0))
+            .query_row("SELECT COALESCE(MAX(id), 0) FROM accessories", [], |r| {
+                r.get(0)
+            })
             .unwrap_or(0);
 
         let query = format!("SELECT * FROM \"{}\"", table_name);
         let mut stmt = src_conn.prepare(&query).map_err(|e| e.to_string())?;
         let col_names: Vec<String> = stmt.column_names().map(|s| s.to_string()).collect();
-        let data_idx = col_names.iter().position(|c| c.eq_ignore_ascii_case("data"));
+        let data_idx = col_names
+            .iter()
+            .position(|c| c.eq_ignore_ascii_case("data"));
 
         let mut rows_to_insert = Vec::new();
         let mut cursor = stmt.query([]).map_err(|e| e.to_string())?;
@@ -431,7 +762,8 @@ pub fn import_sqlite(dest_conn: &mut Connection, source_path: &Path) -> Result<u
                 if let Ok(raw_str) = row.get::<_, String>(idx) {
                     if let Ok(mut parsed_obj) = serde_json::from_str::<Value>(&raw_str) {
                         if parsed_obj.is_object() {
-                            let orig_id = parsed_obj.get("id").and_then(|v| v.as_i64()).unwrap_or(0);
+                            let orig_id =
+                                parsed_obj.get("id").and_then(|v| v.as_i64()).unwrap_or(0);
                             cur_max_id += 1;
                             let id = cur_max_id;
                             if orig_id > 0 {
@@ -441,8 +773,15 @@ pub fn import_sqlite(dest_conn: &mut Connection, source_path: &Path) -> Result<u
                                 obj.insert("id".to_string(), Value::Number(id.into()));
                                 remap_accessory_mounts(obj, &firearm_id_map);
                             }
-                            let name = parsed_obj.get("name").and_then(|v| v.as_str()).map(|s| s.to_string());
-                            let cat = parsed_obj.get("category").or_else(|| parsed_obj.get("type")).and_then(|v| v.as_str()).map(|s| s.to_string());
+                            let name = parsed_obj
+                                .get("name")
+                                .and_then(|v| v.as_str())
+                                .map(|s| s.to_string());
+                            let cat = parsed_obj
+                                .get("category")
+                                .or_else(|| parsed_obj.get("type"))
+                                .and_then(|v| v.as_str())
+                                .map(|s| s.to_string());
                             let data_str = serde_json::to_string(&parsed_obj).unwrap_or(raw_str);
                             rows_to_insert.push((id, name, cat, data_str));
                             continue;
@@ -459,22 +798,48 @@ pub fn import_sqlite(dest_conn: &mut Connection, source_path: &Path) -> Result<u
                         rusqlite::types::Type::Null => Value::Null,
                         rusqlite::types::Type::Integer => {
                             let n: i64 = row.get(i).unwrap_or(0);
-                            if name.eq_ignore_ascii_case("id") { row_id = n; }
+                            if name.eq_ignore_ascii_case("id") {
+                                row_id = n;
+                            }
                             Value::Number(n.into())
                         }
                         rusqlite::types::Type::Real => {
                             let f: f64 = row.get(i).unwrap_or(0.0);
-                            serde_json::Number::from_f64(f).map(Value::Number).unwrap_or(Value::Null)
+                            serde_json::Number::from_f64(f)
+                                .map(Value::Number)
+                                .unwrap_or(Value::Null)
                         }
-                        rusqlite::types::Type::Text => Value::String(row.get(i).unwrap_or_default()),
+                        rusqlite::types::Type::Text => {
+                            Value::String(row.get(i).unwrap_or_default())
+                        }
                         rusqlite::types::Type::Blob => Value::Null,
                     };
                     map.insert(name.clone(), jval);
                 }
             }
 
-            let name = find_val_by_synonyms(&map, &["name", "item name", "title", "description", "accessory name", "model"]);
-            let cat = find_val_by_synonyms(&map, &["category", "type", "cat", "kind", "accessory type", "equipment type"]);
+            let name = find_val_by_synonyms(
+                &map,
+                &[
+                    "name",
+                    "item name",
+                    "title",
+                    "description",
+                    "accessory name",
+                    "model",
+                ],
+            );
+            let cat = find_val_by_synonyms(
+                &map,
+                &[
+                    "category",
+                    "type",
+                    "cat",
+                    "kind",
+                    "accessory type",
+                    "equipment type",
+                ],
+            );
 
             cur_max_id += 1;
             let id = cur_max_id;
@@ -483,8 +848,12 @@ pub fn import_sqlite(dest_conn: &mut Connection, source_path: &Path) -> Result<u
             }
 
             map.insert("id".to_string(), Value::Number(id.into()));
-            if let Some(ref n) = name { map.insert("name".to_string(), Value::String(n.clone())); }
-            if let Some(ref c) = cat { map.insert("category".to_string(), Value::String(c.clone())); }
+            if let Some(ref n) = name {
+                map.insert("name".to_string(), Value::String(n.clone()));
+            }
+            if let Some(ref c) = cat {
+                map.insert("category".to_string(), Value::String(c.clone()));
+            }
             remap_accessory_mounts(&mut map, &firearm_id_map);
 
             let data_str = serde_json::to_string(&Value::Object(map)).unwrap_or_default();
@@ -501,16 +870,27 @@ pub fn import_sqlite(dest_conn: &mut Connection, source_path: &Path) -> Result<u
     }
 
     // 4. Reloading Components Table Detection & Migration (before Storage Locations so IDs can be remapped)
-    let comp_cands = &["components", "reloading", "reloading_components", "reloading_supplies", "supplies", "reload_components"];
+    let comp_cands = &[
+        "components",
+        "reloading",
+        "reloading_components",
+        "reloading_supplies",
+        "supplies",
+        "reload_components",
+    ];
     if let Some(table_name) = find_matching_table(&src_conn, comp_cands) {
         let mut cur_max_id: i64 = tx
-            .query_row("SELECT COALESCE(MAX(id), 0) FROM components", [], |r| r.get(0))
+            .query_row("SELECT COALESCE(MAX(id), 0) FROM components", [], |r| {
+                r.get(0)
+            })
             .unwrap_or(0);
 
         let query = format!("SELECT * FROM \"{}\"", table_name);
         let mut stmt = src_conn.prepare(&query).map_err(|e| e.to_string())?;
         let col_names: Vec<String> = stmt.column_names().map(|s| s.to_string()).collect();
-        let data_idx = col_names.iter().position(|c| c.eq_ignore_ascii_case("data"));
+        let data_idx = col_names
+            .iter()
+            .position(|c| c.eq_ignore_ascii_case("data"));
 
         let mut rows_to_insert = Vec::new();
         let mut cursor = stmt.query([]).map_err(|e| e.to_string())?;
@@ -521,8 +901,14 @@ pub fn import_sqlite(dest_conn: &mut Connection, source_path: &Path) -> Result<u
             if orig_id > 0 {
                 comp_id_map.insert(orig_id, id);
             }
-            let ctype: Option<String> = col_names.iter().position(|c| c.eq_ignore_ascii_case("type")).and_then(|i| row.get(i).ok());
-            let caliber: Option<String> = col_names.iter().position(|c| c.eq_ignore_ascii_case("caliber")).and_then(|i| row.get(i).ok());
+            let ctype: Option<String> = col_names
+                .iter()
+                .position(|c| c.eq_ignore_ascii_case("type"))
+                .and_then(|i| row.get(i).ok());
+            let caliber: Option<String> = col_names
+                .iter()
+                .position(|c| c.eq_ignore_ascii_case("caliber"))
+                .and_then(|i| row.get(i).ok());
             let data: String = if let Some(idx) = data_idx {
                 if let Ok(raw) = row.get::<_, String>(idx) {
                     if let Ok(mut parsed) = serde_json::from_str::<Value>(&raw) {
@@ -552,15 +938,28 @@ pub fn import_sqlite(dest_conn: &mut Connection, source_path: &Path) -> Result<u
     }
 
     // 5. Storage Locations Table Detection & Migration (remaps item references)
-    let loc_cands = &["storage_locations", "locations", "safes", "storage", "vaults", "lockers"];
+    let loc_cands = &[
+        "storage_locations",
+        "locations",
+        "safes",
+        "storage",
+        "vaults",
+        "lockers",
+    ];
     if let Some(table_name) = find_matching_table(&src_conn, loc_cands) {
         let mut cur_max_loc_id: i64 = tx
-            .query_row("SELECT COALESCE(MAX(CAST(id AS INTEGER)), 0) FROM storage_locations", [], |r| r.get(0))
+            .query_row(
+                "SELECT COALESCE(MAX(CAST(id AS INTEGER)), 0) FROM storage_locations",
+                [],
+                |r| r.get(0),
+            )
             .unwrap_or(0);
         let query = format!("SELECT * FROM \"{}\"", table_name);
         let mut stmt = src_conn.prepare(&query).map_err(|e| e.to_string())?;
         let col_names: Vec<String> = stmt.column_names().map(|s| s.to_string()).collect();
-        let data_idx = col_names.iter().position(|c| c.eq_ignore_ascii_case("data"));
+        let data_idx = col_names
+            .iter()
+            .position(|c| c.eq_ignore_ascii_case("data"));
 
         let mut rows_to_insert = Vec::new();
         let mut cursor = stmt.query([]).map_err(|e| e.to_string())?;
@@ -569,7 +968,9 @@ pub fn import_sqlite(dest_conn: &mut Connection, source_path: &Path) -> Result<u
             let id_num = cur_max_loc_id;
             let id = id_num.to_string();
 
-            let name: String = col_names.iter().position(|c| c.eq_ignore_ascii_case("name"))
+            let name: String = col_names
+                .iter()
+                .position(|c| c.eq_ignore_ascii_case("name"))
                 .and_then(|i| row.get(i).ok())
                 .unwrap_or_else(|| "Storage Space".to_string());
 
@@ -613,10 +1014,15 @@ pub fn import_sqlite(dest_conn: &mut Connection, source_path: &Path) -> Result<u
         if let Ok(mut stmt) = src_conn.prepare(&query) {
             let col_names: Vec<String> = stmt.column_names().map(|s| s.to_string()).collect();
             if col_names.len() >= 2 {
-                if let Ok(rows) = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))) {
+                if let Ok(rows) =
+                    stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))
+                {
                     for r in rows.flatten() {
                         let (id, data) = r;
-                        let _ = tx.execute("INSERT OR REPLACE INTO skus (id, data) VALUES (?1, ?2)", params![id, data]);
+                        let _ = tx.execute(
+                            "INSERT OR REPLACE INTO skus (id, data) VALUES (?1, ?2)",
+                            params![id, data],
+                        );
                         total_imported += 1;
                     }
                 }
@@ -625,18 +1031,33 @@ pub fn import_sqlite(dest_conn: &mut Connection, source_path: &Path) -> Result<u
     }
 
     // 7. Activity Log
-    let log_cands = &["activity_log", "activity", "logs", "maintenance", "history", "audit_log"];
+    let log_cands = &[
+        "activity_log",
+        "activity",
+        "logs",
+        "maintenance",
+        "history",
+        "audit_log",
+    ];
     if let Some(table_name) = find_matching_table(&src_conn, log_cands) {
         let query = format!("SELECT * FROM \"{}\"", table_name);
         if let Ok(mut stmt) = src_conn.prepare(&query) {
             let col_names: Vec<String> = stmt.column_names().map(|s| s.to_string()).collect();
-            let data_idx = col_names.iter().position(|c| c.eq_ignore_ascii_case("data"));
-            let ts_idx = col_names.iter().position(|c| c.eq_ignore_ascii_case("timestamp"));
-            let act_idx = col_names.iter().position(|c| c.eq_ignore_ascii_case("action"));
+            let data_idx = col_names
+                .iter()
+                .position(|c| c.eq_ignore_ascii_case("data"));
+            let ts_idx = col_names
+                .iter()
+                .position(|c| c.eq_ignore_ascii_case("timestamp"));
+            let act_idx = col_names
+                .iter()
+                .position(|c| c.eq_ignore_ascii_case("action"));
 
             if let Ok(rows) = stmt.query_map([], |row| {
                 let ts: String = ts_idx.and_then(|i| row.get(i).ok()).unwrap_or_default();
-                let act: String = act_idx.and_then(|i| row.get(i).ok()).unwrap_or_else(|| "LOG".to_string());
+                let act: String = act_idx
+                    .and_then(|i| row.get(i).ok())
+                    .unwrap_or_else(|| "LOG".to_string());
                 let data: String = data_idx.and_then(|i| row.get(i).ok()).unwrap_or_default();
                 Ok((ts, act, data))
             }) {
@@ -692,7 +1113,11 @@ pub fn parse_csv_records(content: &str) -> (Vec<String>, Vec<Vec<String>>) {
 
     while i < len {
         let ch = chars[i];
-        let next_ch = if i + 1 < len { Some(chars[i + 1]) } else { None };
+        let next_ch = if i + 1 < len {
+            Some(chars[i + 1])
+        } else {
+            None
+        };
 
         if in_quotes {
             if ch == '"' {
@@ -774,26 +1199,63 @@ pub fn detect_csv_entity(headers: &[String]) -> CsvEntity {
     let mut acc_score = 0;
 
     for h in &norm_headers {
-        if h.contains("serial") || h.contains("barrel") || h.contains("action") || h == "model" || h == "model name" || h.contains("firearm") || h.contains("gun") || h.contains("disposition") || h.contains("importer") || h == "make" || h.contains("weapon") {
+        if h.contains("serial")
+            || h.contains("barrel")
+            || h.contains("action")
+            || h == "model"
+            || h == "model name"
+            || h.contains("firearm")
+            || h.contains("gun")
+            || h.contains("disposition")
+            || h.contains("importer")
+            || h == "make"
+            || h.contains("weapon")
+        {
             firearm_score += 4;
         }
 
-        if h.contains("bullet") || h.contains("round") || h.contains("powder") || h.contains("primer") || h.contains("brass") || h.contains("ammo") || h.contains("cartridge") || h.contains("grain") || h.contains("cpr") || h == "inventory" || h == "current stock" || h == "in stock rounds" {
+        if h.contains("bullet")
+            || h.contains("round")
+            || h.contains("powder")
+            || h.contains("primer")
+            || h.contains("brass")
+            || h.contains("ammo")
+            || h.contains("cartridge")
+            || h.contains("grain")
+            || h.contains("cpr")
+            || h == "inventory"
+            || h == "current stock"
+            || h == "in stock rounds"
+        {
             ammo_score += 4;
         }
 
-        if h.contains("component") || h.contains("reloading") || h.contains("powder weight") || h.contains("primer size") {
+        if h.contains("component")
+            || h.contains("reloading")
+            || h.contains("powder weight")
+            || h.contains("primer size")
+        {
             comp_score += 5;
         }
 
-        if h.contains("accessory") || h.contains("optic") || h.contains("scope") || h.contains("holster") || h.contains("suppressor") || h.contains("mount") {
+        if h.contains("accessory")
+            || h.contains("optic")
+            || h.contains("scope")
+            || h.contains("holster")
+            || h.contains("suppressor")
+            || h.contains("mount")
+        {
             acc_score += 5;
         }
     }
 
     if ammo_score > firearm_score && ammo_score >= comp_score && ammo_score >= acc_score {
         CsvEntity::Ammo
-    } else if firearm_score >= ammo_score && firearm_score >= comp_score && firearm_score >= acc_score && firearm_score > 0 {
+    } else if firearm_score >= ammo_score
+        && firearm_score >= comp_score
+        && firearm_score >= acc_score
+        && firearm_score > 0
+    {
         CsvEntity::Firearms
     } else if comp_score > firearm_score && comp_score > ammo_score && comp_score > acc_score {
         CsvEntity::Components
@@ -803,7 +1265,6 @@ pub fn detect_csv_entity(headers: &[String]) -> CsvEntity {
         CsvEntity::Firearms
     }
 }
-
 
 /// Imports CSV or TSV file content directly into destination SQLite connection.
 pub fn import_csv(dest_conn: &mut Connection, csv_path: &Path) -> Result<usize, String> {
@@ -826,7 +1287,9 @@ pub fn import_csv_content(dest_conn: &mut Connection, content: &str) -> Result<u
     if trimmed.starts_with('{') || trimmed.starts_with('[') {
         if let Ok(val) = serde_json::from_str::<Value>(trimmed) {
             import_json_with_mode(dest_conn, &val, false)?;
-            let count: i64 = dest_conn.query_row("SELECT COUNT(*) FROM firearms", [], |r| r.get(0)).unwrap_or(0);
+            let count: i64 = dest_conn
+                .query_row("SELECT COUNT(*) FROM firearms", [], |r| r.get(0))
+                .unwrap_or(0);
             return Ok(count as usize);
         }
     }
@@ -843,7 +1306,9 @@ pub fn import_csv_content(dest_conn: &mut Connection, content: &str) -> Result<u
     match entity {
         CsvEntity::Firearms => {
             let mut cur_max_id: i64 = tx
-                .query_row("SELECT COALESCE(MAX(id), 0) FROM firearms", [], |r| r.get(0))
+                .query_row("SELECT COALESCE(MAX(id), 0) FROM firearms", [], |r| {
+                    r.get(0)
+                })
                 .unwrap_or(0);
 
             for row in rows {
@@ -853,65 +1318,269 @@ pub fn import_csv_content(dest_conn: &mut Connection, content: &str) -> Result<u
                     map.insert(header.clone(), Value::String(val.to_string()));
                 }
 
-                let make = find_val_by_synonyms(&map, &[
-                    "make", "manufacturer", "mfg", "brand", "builder", "maker",
-                    "manufacturer and/or importer", "importer", "gun manufacturer"
-                ]);
-                let model = find_val_by_synonyms(&map, &[
-                    "model", "model name", "firearm model", "gun model", "name",
-                    "item", "firearm name", "gun name", "item name", "firearm"
-                ]);
+                let make = find_val_by_synonyms(
+                    &map,
+                    &[
+                        "make",
+                        "manufacturer",
+                        "mfg",
+                        "brand",
+                        "builder",
+                        "maker",
+                        "manufacturer and/or importer",
+                        "importer",
+                        "gun manufacturer",
+                    ],
+                );
+                let model = find_val_by_synonyms(
+                    &map,
+                    &[
+                        "model",
+                        "model name",
+                        "firearm model",
+                        "gun model",
+                        "name",
+                        "item",
+                        "firearm name",
+                        "gun name",
+                        "item name",
+                        "firearm",
+                    ],
+                );
 
                 // Require at least a make or model to prevent importing blank trailing lines
                 if make.is_none() && model.is_none() {
                     continue;
                 }
 
-                let serial = find_val_by_synonyms(&map, &[
-                    "serial number", "serial", "serial no", "serial no.", "serial #",
-                    "sn", "s n", "serialno", "serialnum", "serial_no", "ser no", "ser no.", "ser#"
-                ]);
-                let caliber = find_val_by_synonyms(&map, &[
-                    "caliber", "cal", "gauge", "chambering", "bore", "caliber / gauge",
-                    "caliber/gauge", "cal / gauge", "cal/gauge", "caliber or gauge"
-                ]);
-                let firearm_type = find_val_by_synonyms(&map, &["firearm type", "type", "category", "classification", "kind", "gun type", "weapon type"]);
-                let action_type = find_val_by_synonyms(&map, &["action type", "action", "mechanism", "operating system"]);
-                let barrel_length = find_val_by_synonyms(&map, &["barrel length", "barrel", "bbl", "barrel len", "length"]);
-                let condition = find_val_by_synonyms(&map, &["condition", "grade", "state", "quality", "grading"]);
-                let finish = find_val_by_synonyms(&map, &["finish", "color", "coating", "metal finish"]);
-                let purchase_date = find_val_by_synonyms(&map, &["purchase date", "acquisition date", "acquired date", "date acquired", "date purchased", "buy date", "date of acquisition", "acquired on"]);
-                let purchase_price = find_num_by_synonyms(&map, &["purchase price", "cost", "price", "acquisition cost", "amount paid", "purchase cost", "acquisition price", "acquired cost"]);
-                let purchased_from = find_val_by_synonyms(&map, &["purchased from", "acquired from", "seller", "dealer", "vendor", "store", "shop", "ffl", "source", "name and address of person from whom acquired"]);
-                let round_count = find_num_by_synonyms(&map, &["round count", "rounds fired", "rounds", "shot count", "total rounds", "shots fired"]).map(|f| f as i64);
-                let notes = find_val_by_synonyms(&map, &["notes", "comments", "description", "remarks", "memo", "details"]);
-                let is_sold = find_val_by_synonyms(&map, &["is sold", "sold", "disposed", "status"]).map(|s| s.to_lowercase() == "sold" || s.to_lowercase() == "true" || s == "1");
-                let sold_date = find_val_by_synonyms(&map, &["sold date", "disposition date", "date sold", "date of disposition"]);
-                let sold_price = find_num_by_synonyms(&map, &["sold price", "disposition price", "sale price", "amount received", "disposition amount", "transfer price"]);
-                let sold_to_name = find_val_by_synonyms(&map, &["sold to name", "sold to", "buyer", "disposition to", "purchaser", "transferee", "name and address of person to whom transferred"]);
+                let serial = find_val_by_synonyms(
+                    &map,
+                    &[
+                        "serial number",
+                        "serial",
+                        "serial no",
+                        "serial no.",
+                        "serial #",
+                        "sn",
+                        "s n",
+                        "serialno",
+                        "serialnum",
+                        "serial_no",
+                        "ser no",
+                        "ser no.",
+                        "ser#",
+                    ],
+                );
+                let caliber = find_val_by_synonyms(
+                    &map,
+                    &[
+                        "caliber",
+                        "cal",
+                        "gauge",
+                        "chambering",
+                        "bore",
+                        "caliber / gauge",
+                        "caliber/gauge",
+                        "cal / gauge",
+                        "cal/gauge",
+                        "caliber or gauge",
+                    ],
+                );
+                let firearm_type = find_val_by_synonyms(
+                    &map,
+                    &[
+                        "firearm type",
+                        "type",
+                        "category",
+                        "classification",
+                        "kind",
+                        "gun type",
+                        "weapon type",
+                    ],
+                );
+                let action_type = find_val_by_synonyms(
+                    &map,
+                    &["action type", "action", "mechanism", "operating system"],
+                );
+                let barrel_length = find_val_by_synonyms(
+                    &map,
+                    &["barrel length", "barrel", "bbl", "barrel len", "length"],
+                );
+                let condition = find_val_by_synonyms(
+                    &map,
+                    &["condition", "grade", "state", "quality", "grading"],
+                );
+                let finish =
+                    find_val_by_synonyms(&map, &["finish", "color", "coating", "metal finish"]);
+                let purchase_date = find_val_by_synonyms(
+                    &map,
+                    &[
+                        "purchase date",
+                        "acquisition date",
+                        "acquired date",
+                        "date acquired",
+                        "date purchased",
+                        "buy date",
+                        "date of acquisition",
+                        "acquired on",
+                    ],
+                );
+                let purchase_price = find_num_by_synonyms(
+                    &map,
+                    &[
+                        "purchase price",
+                        "cost",
+                        "price",
+                        "acquisition cost",
+                        "amount paid",
+                        "purchase cost",
+                        "acquisition price",
+                        "acquired cost",
+                    ],
+                );
+                let purchased_from = find_val_by_synonyms(
+                    &map,
+                    &[
+                        "purchased from",
+                        "acquired from",
+                        "seller",
+                        "dealer",
+                        "vendor",
+                        "store",
+                        "shop",
+                        "ffl",
+                        "source",
+                        "name and address of person from whom acquired",
+                    ],
+                );
+                let round_count = find_num_by_synonyms(
+                    &map,
+                    &[
+                        "round count",
+                        "rounds fired",
+                        "rounds",
+                        "shot count",
+                        "total rounds",
+                        "shots fired",
+                    ],
+                )
+                .map(|f| f as i64);
+                let notes = find_val_by_synonyms(
+                    &map,
+                    &[
+                        "notes",
+                        "comments",
+                        "description",
+                        "remarks",
+                        "memo",
+                        "details",
+                    ],
+                );
+                let is_sold =
+                    find_val_by_synonyms(&map, &["is sold", "sold", "disposed", "status"]).map(
+                        |s| s.to_lowercase() == "sold" || s.to_lowercase() == "true" || s == "1",
+                    );
+                let sold_date = find_val_by_synonyms(
+                    &map,
+                    &[
+                        "sold date",
+                        "disposition date",
+                        "date sold",
+                        "date of disposition",
+                    ],
+                );
+                let sold_price = find_num_by_synonyms(
+                    &map,
+                    &[
+                        "sold price",
+                        "disposition price",
+                        "sale price",
+                        "amount received",
+                        "disposition amount",
+                        "transfer price",
+                    ],
+                );
+                let sold_to_name = find_val_by_synonyms(
+                    &map,
+                    &[
+                        "sold to name",
+                        "sold to",
+                        "buyer",
+                        "disposition to",
+                        "purchaser",
+                        "transferee",
+                        "name and address of person to whom transferred",
+                    ],
+                );
 
                 cur_max_id += 1;
                 let id = cur_max_id;
 
                 map.insert("id".to_string(), Value::Number(id.into()));
-                if let Some(ref m) = make { map.insert("make".to_string(), Value::String(m.clone())); }
-                if let Some(ref m) = model { map.insert("model".to_string(), Value::String(m.clone())); }
-                if let Some(ref s) = serial { map.insert("serial_number".to_string(), Value::String(s.clone())); }
-                if let Some(ref c) = caliber { map.insert("caliber".to_string(), Value::String(c.clone())); }
-                if let Some(ref t) = firearm_type { map.insert("firearm_type".to_string(), Value::String(t.clone())); }
-                if let Some(ref a) = action_type { map.insert("action_type".to_string(), Value::String(a.clone())); }
-                if let Some(ref b) = barrel_length { map.insert("barrel_length".to_string(), Value::String(b.clone())); }
-                if let Some(ref c) = condition { map.insert("condition".to_string(), Value::String(c.clone())); }
-                if let Some(ref f) = finish { map.insert("finish".to_string(), Value::String(f.clone())); }
-                if let Some(ref p) = purchase_date { map.insert("purchase_date".to_string(), Value::String(p.clone())); }
-                if let Some(p) = purchase_price { map.insert("purchase_price".to_string(), serde_json::Number::from_f64(p).map(Value::Number).unwrap_or(Value::Null)); }
-                if let Some(ref p) = purchased_from { map.insert("purchased_from".to_string(), Value::String(p.clone())); }
-                if let Some(r) = round_count { map.insert("round_count".to_string(), Value::Number(r.into())); }
-                if let Some(ref n) = notes { map.insert("notes".to_string(), Value::String(n.clone())); }
-                if let Some(s) = is_sold { map.insert("is_sold".to_string(), Value::Bool(s)); }
-                if let Some(ref d) = sold_date { map.insert("sold_date".to_string(), Value::String(d.clone())); }
-                if let Some(p) = sold_price { map.insert("sold_price".to_string(), serde_json::Number::from_f64(p).map(Value::Number).unwrap_or(Value::Null)); }
-                if let Some(ref b) = sold_to_name { map.insert("sold_to_name".to_string(), Value::String(b.clone())); }
+                if let Some(ref m) = make {
+                    map.insert("make".to_string(), Value::String(m.clone()));
+                }
+                if let Some(ref m) = model {
+                    map.insert("model".to_string(), Value::String(m.clone()));
+                }
+                if let Some(ref s) = serial {
+                    map.insert("serial_number".to_string(), Value::String(s.clone()));
+                }
+                if let Some(ref c) = caliber {
+                    map.insert("caliber".to_string(), Value::String(c.clone()));
+                }
+                if let Some(ref t) = firearm_type {
+                    map.insert("firearm_type".to_string(), Value::String(t.clone()));
+                }
+                if let Some(ref a) = action_type {
+                    map.insert("action_type".to_string(), Value::String(a.clone()));
+                }
+                if let Some(ref b) = barrel_length {
+                    map.insert("barrel_length".to_string(), Value::String(b.clone()));
+                }
+                if let Some(ref c) = condition {
+                    map.insert("condition".to_string(), Value::String(c.clone()));
+                }
+                if let Some(ref f) = finish {
+                    map.insert("finish".to_string(), Value::String(f.clone()));
+                }
+                if let Some(ref p) = purchase_date {
+                    map.insert("purchase_date".to_string(), Value::String(p.clone()));
+                }
+                if let Some(p) = purchase_price {
+                    map.insert(
+                        "purchase_price".to_string(),
+                        serde_json::Number::from_f64(p)
+                            .map(Value::Number)
+                            .unwrap_or(Value::Null),
+                    );
+                }
+                if let Some(ref p) = purchased_from {
+                    map.insert("purchased_from".to_string(), Value::String(p.clone()));
+                }
+                if let Some(r) = round_count {
+                    map.insert("round_count".to_string(), Value::Number(r.into()));
+                }
+                if let Some(ref n) = notes {
+                    map.insert("notes".to_string(), Value::String(n.clone()));
+                }
+                if let Some(s) = is_sold {
+                    map.insert("is_sold".to_string(), Value::Bool(s));
+                }
+                if let Some(ref d) = sold_date {
+                    map.insert("sold_date".to_string(), Value::String(d.clone()));
+                }
+                if let Some(p) = sold_price {
+                    map.insert(
+                        "sold_price".to_string(),
+                        serde_json::Number::from_f64(p)
+                            .map(Value::Number)
+                            .unwrap_or(Value::Null),
+                    );
+                }
+                if let Some(ref b) = sold_to_name {
+                    map.insert("sold_to_name".to_string(), Value::String(b.clone()));
+                }
 
                 let data_str = serde_json::to_string(&Value::Object(map)).unwrap_or_default();
                 let _ = tx.execute(
@@ -933,10 +1602,52 @@ pub fn import_csv_content(dest_conn: &mut Connection, content: &str) -> Result<u
                     map.insert(header.clone(), Value::String(val.to_string()));
                 }
 
-                let caliber = find_val_by_synonyms(&map, &["caliber", "cal", "gauge", "cartridge", "chambering", "caliber / gauge"]);
-                let brand = find_val_by_synonyms(&map, &["brand", "manufacturer", "mfg", "make", "brand name", "ammo manufacturer"]);
-                let bullet_type = find_val_by_synonyms(&map, &["bullet type", "bullet_type", "bulletType", "bullet style", "bullet design", "type"]);
-                let round_count = find_num_by_synonyms(&map, &["quantity", "round count", "rounds", "count", "current stock", "inventory", "in stock rounds"]).map(|f| f as i64);
+                let caliber = find_val_by_synonyms(
+                    &map,
+                    &[
+                        "caliber",
+                        "cal",
+                        "gauge",
+                        "cartridge",
+                        "chambering",
+                        "caliber / gauge",
+                    ],
+                );
+                let brand = find_val_by_synonyms(
+                    &map,
+                    &[
+                        "brand",
+                        "manufacturer",
+                        "mfg",
+                        "make",
+                        "brand name",
+                        "ammo manufacturer",
+                    ],
+                );
+                let bullet_type = find_val_by_synonyms(
+                    &map,
+                    &[
+                        "bullet type",
+                        "bullet_type",
+                        "bulletType",
+                        "bullet style",
+                        "bullet design",
+                        "type",
+                    ],
+                );
+                let round_count = find_num_by_synonyms(
+                    &map,
+                    &[
+                        "quantity",
+                        "round count",
+                        "rounds",
+                        "count",
+                        "current stock",
+                        "inventory",
+                        "in stock rounds",
+                    ],
+                )
+                .map(|f| f as i64);
 
                 if caliber.is_none() && brand.is_none() {
                     continue;
@@ -949,7 +1660,9 @@ pub fn import_csv_content(dest_conn: &mut Connection, content: &str) -> Result<u
                 if !map.contains_key("type") {
                     map.insert("type".to_string(), Value::String("factory".to_string()));
                 }
-                if let Some(ref c) = caliber { map.insert("caliber".to_string(), Value::String(c.clone())); }
+                if let Some(ref c) = caliber {
+                    map.insert("caliber".to_string(), Value::String(c.clone()));
+                }
                 if let Some(ref b) = brand {
                     map.insert("brand".to_string(), Value::String(b.clone()));
                     map.insert("manufacturer".to_string(), Value::String(b.clone()));
@@ -976,7 +1689,9 @@ pub fn import_csv_content(dest_conn: &mut Connection, content: &str) -> Result<u
         }
         CsvEntity::Components => {
             let mut cur_max_id: i64 = tx
-                .query_row("SELECT COALESCE(MAX(id), 0) FROM components", [], |r| r.get(0))
+                .query_row("SELECT COALESCE(MAX(id), 0) FROM components", [], |r| {
+                    r.get(0)
+                })
                 .unwrap_or(0);
 
             for row in rows {
@@ -986,7 +1701,10 @@ pub fn import_csv_content(dest_conn: &mut Connection, content: &str) -> Result<u
                     map.insert(header.clone(), Value::String(val.to_string()));
                 }
 
-                let ctype = find_val_by_synonyms(&map, &["type", "component type", "comp type", "category"]);
+                let ctype = find_val_by_synonyms(
+                    &map,
+                    &["type", "component type", "comp type", "category"],
+                );
                 let caliber = find_val_by_synonyms(&map, &["caliber", "cal", "size"]);
 
                 cur_max_id += 1;
@@ -1003,7 +1721,9 @@ pub fn import_csv_content(dest_conn: &mut Connection, content: &str) -> Result<u
         }
         CsvEntity::Accessories => {
             let mut cur_max_id: i64 = tx
-                .query_row("SELECT COALESCE(MAX(id), 0) FROM accessories", [], |r| r.get(0))
+                .query_row("SELECT COALESCE(MAX(id), 0) FROM accessories", [], |r| {
+                    r.get(0)
+                })
                 .unwrap_or(0);
 
             for row in rows {
@@ -1013,8 +1733,28 @@ pub fn import_csv_content(dest_conn: &mut Connection, content: &str) -> Result<u
                     map.insert(header.clone(), Value::String(val.to_string()));
                 }
 
-                let name = find_val_by_synonyms(&map, &["name", "item name", "title", "description", "accessory name", "model"]);
-                let category = find_val_by_synonyms(&map, &["category", "type", "cat", "kind", "accessory type", "equipment type"]);
+                let name = find_val_by_synonyms(
+                    &map,
+                    &[
+                        "name",
+                        "item name",
+                        "title",
+                        "description",
+                        "accessory name",
+                        "model",
+                    ],
+                );
+                let category = find_val_by_synonyms(
+                    &map,
+                    &[
+                        "category",
+                        "type",
+                        "cat",
+                        "kind",
+                        "accessory type",
+                        "equipment type",
+                    ],
+                );
 
                 if name.is_none() {
                     continue;
@@ -1053,16 +1793,28 @@ pub fn import_json_with_mode(
     // Handle raw JSON arrays directly
     if let Some(arr) = root_json.as_array() {
         if let Some(first) = arr.first() {
-            if first.get("make").is_some() || first.get("model").is_some() || first.get("serial_number").is_some() || first.get("manufacturer").is_some() {
+            if first.get("make").is_some()
+                || first.get("model").is_some()
+                || first.get("serial_number").is_some()
+                || first.get("manufacturer").is_some()
+            {
                 let wrapped = serde_json::json!({ "firearms": arr });
                 return import_json_with_mode(conn, &wrapped, preserve_ids);
-            } else if first.get("bulletType").is_some() || first.get("bullet_type").is_some() || (first.get("caliber").is_some() && (first.get("roundCount").is_some() || first.get("quantity").is_some())) {
+            } else if first.get("bulletType").is_some()
+                || first.get("bullet_type").is_some()
+                || (first.get("caliber").is_some()
+                    && (first.get("roundCount").is_some() || first.get("quantity").is_some()))
+            {
                 let wrapped = serde_json::json!({ "ammo": arr });
                 return import_json_with_mode(conn, &wrapped, preserve_ids);
-            } else if (first.get("category").is_some() || first.get("type").is_some()) && first.get("name").is_some() {
+            } else if (first.get("category").is_some() || first.get("type").is_some())
+                && first.get("name").is_some()
+            {
                 let wrapped = serde_json::json!({ "accessories": arr });
                 return import_json_with_mode(conn, &wrapped, preserve_ids);
-            } else if first.get("type").is_some() && (first.get("count").is_some() || first.get("quantity").is_some()) {
+            } else if first.get("type").is_some()
+                && (first.get("count").is_some() || first.get("quantity").is_some())
+            {
                 let wrapped = serde_json::json!({ "components": arr });
                 return import_json_with_mode(conn, &wrapped, preserve_ids);
             }
@@ -1076,10 +1828,20 @@ pub fn import_json_with_mode(
     let mut comp_id_map: HashMap<i64, i64> = HashMap::new();
 
     // 1. Firearms (Core)
-    let firearm_keys = &["firearms", "guns", "weapons", "gun_inventory", "inventory", "armory", "arms"];
+    let firearm_keys = &[
+        "firearms",
+        "guns",
+        "weapons",
+        "gun_inventory",
+        "inventory",
+        "armory",
+        "arms",
+    ];
     if let Some(list) = get_json_array(root_json, firearm_keys) {
         let mut cur_max_id: i64 = tx
-            .query_row("SELECT COALESCE(MAX(id), 0) FROM firearms", [], |r| r.get(0))
+            .query_row("SELECT COALESCE(MAX(id), 0) FROM firearms", [], |r| {
+                r.get(0)
+            })
             .unwrap_or(0);
 
         for item in list {
@@ -1095,24 +1857,28 @@ pub fn import_json_with_mode(
                 cur_max_id
             };
 
-            let make = item.get("make")
+            let make = item
+                .get("make")
                 .or_else(|| item.get("manufacturer"))
                 .or_else(|| item.get("mfg"))
                 .or_else(|| item.get("brand"))
                 .and_then(|v| v.as_str());
 
-            let model = item.get("model")
+            let model = item
+                .get("model")
                 .or_else(|| item.get("model_name"))
                 .or_else(|| item.get("name"))
                 .and_then(|v| v.as_str());
 
-            let serial = item.get("serial_number")
+            let serial = item
+                .get("serial_number")
                 .or_else(|| item.get("serial"))
                 .or_else(|| item.get("serialNumber"))
                 .or_else(|| item.get("sn"))
                 .and_then(|v| v.as_str());
 
-            let caliber = item.get("caliber")
+            let caliber = item
+                .get("caliber")
                 .or_else(|| item.get("cal"))
                 .or_else(|| item.get("gauge"))
                 .and_then(|v| v.as_str());
@@ -1120,10 +1886,26 @@ pub fn import_json_with_mode(
             let mut item_clone = item.clone();
             if let Some(obj) = item_clone.as_object_mut() {
                 obj.insert("id".to_string(), Value::Number(id.into()));
-                if let Some(m) = make { if !obj.contains_key("make") { obj.insert("make".to_string(), Value::String(m.to_string())); } }
-                if let Some(m) = model { if !obj.contains_key("model") { obj.insert("model".to_string(), Value::String(m.to_string())); } }
-                if let Some(s) = serial { if !obj.contains_key("serial_number") { obj.insert("serial_number".to_string(), Value::String(s.to_string())); } }
-                if let Some(c) = caliber { if !obj.contains_key("caliber") { obj.insert("caliber".to_string(), Value::String(c.to_string())); } }
+                if let Some(m) = make {
+                    if !obj.contains_key("make") {
+                        obj.insert("make".to_string(), Value::String(m.to_string()));
+                    }
+                }
+                if let Some(m) = model {
+                    if !obj.contains_key("model") {
+                        obj.insert("model".to_string(), Value::String(m.to_string()));
+                    }
+                }
+                if let Some(s) = serial {
+                    if !obj.contains_key("serial_number") {
+                        obj.insert("serial_number".to_string(), Value::String(s.to_string()));
+                    }
+                }
+                if let Some(c) = caliber {
+                    if !obj.contains_key("caliber") {
+                        obj.insert("caliber".to_string(), Value::String(c.to_string()));
+                    }
+                }
             }
 
             let data = serde_json::to_string(&item_clone).unwrap_or_default();
@@ -1132,7 +1914,8 @@ pub fn import_json_with_mode(
                 "INSERT OR REPLACE INTO firearms (id, make, model, serial_number, caliber, data)
                  VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
                 params![id, make, model, serial, caliber, data],
-            ).map_err(|e| e.to_string())?;
+            )
+            .map_err(|e| e.to_string())?;
         }
     }
 
@@ -1156,9 +1939,18 @@ pub fn import_json_with_mode(
                 cur_max_id
             };
 
-            let caliber = item.get("caliber").or_else(|| item.get("cal")).and_then(|v| v.as_str());
-            let brand = item.get("brand").or_else(|| item.get("manufacturer")).and_then(|v| v.as_str());
-            let b_type = item.get("bulletType").or_else(|| item.get("bullet_type")).and_then(|v| v.as_str());
+            let caliber = item
+                .get("caliber")
+                .or_else(|| item.get("cal"))
+                .and_then(|v| v.as_str());
+            let brand = item
+                .get("brand")
+                .or_else(|| item.get("manufacturer"))
+                .and_then(|v| v.as_str());
+            let b_type = item
+                .get("bulletType")
+                .or_else(|| item.get("bullet_type"))
+                .and_then(|v| v.as_str());
 
             let mut item_clone = item.clone();
             if let Some(obj) = item_clone.as_object_mut() {
@@ -1170,7 +1962,8 @@ pub fn import_json_with_mode(
                 "INSERT OR REPLACE INTO ammo (id, caliber, brand, bullet_type, data)
                  VALUES (?1, ?2, ?3, ?4, ?5)",
                 params![id, caliber, brand, b_type, data],
-            ).map_err(|e| e.to_string())?;
+            )
+            .map_err(|e| e.to_string())?;
         }
     }
 
@@ -1178,7 +1971,9 @@ pub fn import_json_with_mode(
     let acc_keys = &["accessories", "gear", "attachments", "optics"];
     if let Some(list) = get_json_array(root_json, acc_keys) {
         let mut cur_max_id: i64 = tx
-            .query_row("SELECT COALESCE(MAX(id), 0) FROM accessories", [], |r| r.get(0))
+            .query_row("SELECT COALESCE(MAX(id), 0) FROM accessories", [], |r| {
+                r.get(0)
+            })
             .unwrap_or(0);
 
         for item in list {
@@ -1205,7 +2000,10 @@ pub fn import_json_with_mode(
                             *firearm_id_map.get(&fid).unwrap_or(&fid)
                         };
                         let qty = obj.get("quantity").and_then(|v| v.as_i64()).unwrap_or(1);
-                        obj.insert("mounts".to_string(), serde_json::json!([{ "firearmId": mapped_fid, "quantity": qty }]));
+                        obj.insert(
+                            "mounts".to_string(),
+                            serde_json::json!([{ "firearmId": mapped_fid, "quantity": qty }]),
+                        );
                     }
                     obj.remove("mountedOnFirearmId");
                 }
@@ -1213,23 +2011,37 @@ pub fn import_json_with_mode(
                     remap_accessory_mounts(obj, &firearm_id_map);
                 }
             }
-            let name = acc.get("name").or_else(|| acc.get("item_name")).and_then(|v| v.as_str());
-            let cat = acc.get("category").or_else(|| acc.get("type")).and_then(|v| v.as_str());
+            let name = acc
+                .get("name")
+                .or_else(|| acc.get("item_name"))
+                .and_then(|v| v.as_str());
+            let cat = acc
+                .get("category")
+                .or_else(|| acc.get("type"))
+                .and_then(|v| v.as_str());
             let data = serde_json::to_string(&acc).unwrap_or_default();
 
             tx.execute(
                 "INSERT OR REPLACE INTO accessories (id, name, category, data)
                  VALUES (?1, ?2, ?3, ?4)",
                 params![id, name, cat, data],
-            ).map_err(|e| e.to_string())?;
+            )
+            .map_err(|e| e.to_string())?;
         }
     }
 
     // 4. Reloading Components (Core, before storage_locations so componentIds can remap)
-    let comp_keys = &["components", "reloading", "reloading_components", "reloading_supplies"];
+    let comp_keys = &[
+        "components",
+        "reloading",
+        "reloading_components",
+        "reloading_supplies",
+    ];
     if let Some(list) = get_json_array(root_json, comp_keys) {
         let mut cur_max_id: i64 = tx
-            .query_row("SELECT COALESCE(MAX(id), 0) FROM components", [], |r| r.get(0))
+            .query_row("SELECT COALESCE(MAX(id), 0) FROM components", [], |r| {
+                r.get(0)
+            })
             .unwrap_or(0);
 
         for item in list {
@@ -1264,7 +2076,11 @@ pub fn import_json_with_mode(
     let loc_keys = &["storage_locations", "locations", "safes", "storage"];
     if let Some(list) = get_json_array(root_json, loc_keys) {
         let mut cur_max_loc_id: i64 = tx
-            .query_row("SELECT COALESCE(MAX(CAST(id AS INTEGER)), 0) FROM storage_locations", [], |r| r.get(0))
+            .query_row(
+                "SELECT COALESCE(MAX(CAST(id AS INTEGER)), 0) FROM storage_locations",
+                [],
+                |r| r.get(0),
+            )
             .unwrap_or(0);
         for (idx, item) in list.iter().enumerate() {
             let id_str = if preserve_ids {
@@ -1273,11 +2089,17 @@ pub fn import_json_with_mode(
                 cur_max_loc_id += 1;
                 cur_max_loc_id.to_string()
             };
-            let name = item.get("name").and_then(|v| v.as_str()).unwrap_or("Storage Space");
+            let name = item
+                .get("name")
+                .and_then(|v| v.as_str())
+                .unwrap_or("Storage Space");
             let mut loc_clone = item.clone();
             if let Some(obj) = loc_clone.as_object_mut() {
                 if let Ok(num) = id_str.parse::<i64>() {
-                    obj.insert("id".to_string(), Value::Number(serde_json::Number::from(num)));
+                    obj.insert(
+                        "id".to_string(),
+                        Value::Number(serde_json::Number::from(num)),
+                    );
                 } else {
                     obj.insert("id".to_string(), Value::String(id_str.clone()));
                 }
@@ -1293,7 +2115,8 @@ pub fn import_json_with_mode(
             tx.execute(
                 "INSERT OR REPLACE INTO storage_locations (id, name, data) VALUES (?1, ?2, ?3)",
                 params![id_str, name, data],
-            ).map_err(|e| e.to_string())?;
+            )
+            .map_err(|e| e.to_string())?;
         }
     }
 
@@ -1405,26 +2228,41 @@ mod tests {
 
         let all_firearms = InventoryStore::get_firearms(&conn).unwrap();
         assert_eq!(all_firearms.len(), 2);
-        let sig = all_firearms.iter().find(|f| f["serial_number"] == "SIG-999").unwrap();
+        let sig = all_firearms
+            .iter()
+            .find(|f| f["serial_number"] == "SIG-999")
+            .unwrap();
         let new_sig_id = sig["id"].as_i64().unwrap();
         assert_ne!(new_sig_id, 1);
 
         let all_ammo = InventoryStore::get_ammo(&conn).unwrap();
         assert_eq!(all_ammo.len(), 2);
-        let win308 = all_ammo.iter().find(|a| a["caliber"] == ".308 Win").unwrap();
+        let win308 = all_ammo
+            .iter()
+            .find(|a| a["caliber"] == ".308 Win")
+            .unwrap();
         let new_ammo_id = win308["id"].as_i64().unwrap();
         assert_ne!(new_ammo_id, 1);
 
         let all_acc = InventoryStore::get_accessories(&conn).unwrap();
         assert_eq!(all_acc.len(), 1);
         let new_acc_id = all_acc[0]["id"].as_i64().unwrap();
-        assert_eq!(all_acc[0]["mounts"][0]["firearmId"].as_i64().unwrap(), new_sig_id);
+        assert_eq!(
+            all_acc[0]["mounts"][0]["firearmId"].as_i64().unwrap(),
+            new_sig_id
+        );
 
         let all_locs = InventoryStore::get_storage_locations(&conn).unwrap();
         assert_eq!(all_locs.len(), 2);
-        let imported_safe = all_locs.iter().find(|l| l["name"] == "Imported Safe").unwrap();
+        let imported_safe = all_locs
+            .iter()
+            .find(|l| l["name"] == "Imported Safe")
+            .unwrap();
         assert_eq!(imported_safe["firearmIds"][0].as_i64().unwrap(), new_sig_id);
         assert_eq!(imported_safe["ammoIds"][0].as_i64().unwrap(), new_ammo_id);
-        assert_eq!(imported_safe["accessoryIds"][0].as_i64().unwrap(), new_acc_id);
+        assert_eq!(
+            imported_safe["accessoryIds"][0].as_i64().unwrap(),
+            new_acc_id
+        );
     }
 }

@@ -24,7 +24,9 @@ impl InventoryStore {
         let next_id = match firearm.get("id").and_then(|v| v.as_i64()) {
             Some(id) if id > 0 => id,
             _ => {
-                let max_id: Option<i64> = conn.query_row("SELECT MAX(id) FROM firearms", [], |r| r.get(0)).unwrap_or(None);
+                let max_id: Option<i64> = conn
+                    .query_row("SELECT MAX(id) FROM firearms", [], |r| r.get(0))
+                    .unwrap_or(None);
                 max_id.unwrap_or(0) + 1
             }
         };
@@ -92,7 +94,9 @@ impl InventoryStore {
         let next_id = match ammo.get("id").and_then(|v| v.as_i64()) {
             Some(id) if id > 0 => id,
             _ => {
-                let max_id: Option<i64> = conn.query_row("SELECT MAX(id) FROM ammo", [], |r| r.get(0)).unwrap_or(None);
+                let max_id: Option<i64> = conn
+                    .query_row("SELECT MAX(id) FROM ammo", [], |r| r.get(0))
+                    .unwrap_or(None);
                 max_id.unwrap_or(0) + 1
             }
         };
@@ -158,7 +162,9 @@ impl InventoryStore {
         let next_id = match acc.get("id").and_then(|v| v.as_i64()) {
             Some(id) if id > 0 => id,
             _ => {
-                let max_id: Option<i64> = conn.query_row("SELECT MAX(id) FROM accessories", [], |r| r.get(0)).unwrap_or(None);
+                let max_id: Option<i64> = conn
+                    .query_row("SELECT MAX(id) FROM accessories", [], |r| r.get(0))
+                    .unwrap_or(None);
                 max_id.unwrap_or(0) + 1
             }
         };
@@ -222,7 +228,9 @@ impl InventoryStore {
         let next_id = match comp.get("id").and_then(|v| v.as_i64()) {
             Some(id) if id > 0 => id,
             _ => {
-                let max_id: Option<i64> = conn.query_row("SELECT MAX(id) FROM components", [], |r| r.get(0)).unwrap_or(None);
+                let max_id: Option<i64> = conn
+                    .query_row("SELECT MAX(id) FROM components", [], |r| r.get(0))
+                    .unwrap_or(None);
                 max_id.unwrap_or(0) + 1
             }
         };
@@ -285,7 +293,10 @@ impl InventoryStore {
         let tx = conn.unchecked_transaction()?;
         for (id, val) in skus {
             let data_str = serde_json::to_string(&val).unwrap_or_default();
-            tx.execute("INSERT OR REPLACE INTO skus (id, data) VALUES (?1, ?2)", params![id, data_str])?;
+            tx.execute(
+                "INSERT OR REPLACE INTO skus (id, data) VALUES (?1, ?2)",
+                params![id, data_str],
+            )?;
         }
         tx.commit()?;
         Ok(true)
@@ -313,11 +324,13 @@ impl InventoryStore {
     }
 
     pub fn save_storage_location(conn: &Connection, mut loc: Value) -> Result<Value> {
-        let next_id: i64 = conn.query_row(
-            "SELECT COALESCE(MAX(CAST(id AS INTEGER)), 0) + 1 FROM storage_locations",
-            [],
-            |r| r.get(0),
-        ).unwrap_or(1);
+        let next_id: i64 = conn
+            .query_row(
+                "SELECT COALESCE(MAX(CAST(id AS INTEGER)), 0) + 1 FROM storage_locations",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap_or(1);
 
         let id_num = if let Some(n) = loc.get("id").and_then(|v| v.as_i64()).filter(|&n| n > 0) {
             n
@@ -328,11 +341,17 @@ impl InventoryStore {
         };
 
         if let Some(obj) = loc.as_object_mut() {
-            obj.insert("id".to_string(), Value::Number(serde_json::Number::from(id_num)));
+            obj.insert(
+                "id".to_string(),
+                Value::Number(serde_json::Number::from(id_num)),
+            );
         }
 
         let id_str = id_num.to_string();
-        let name = loc.get("name").and_then(|v| v.as_str()).unwrap_or("Storage Space");
+        let name = loc
+            .get("name")
+            .and_then(|v| v.as_str())
+            .unwrap_or("Storage Space");
         let data_str = serde_json::to_string(&loc).unwrap_or_default();
 
         conn.execute(
@@ -346,12 +365,18 @@ impl InventoryStore {
     pub fn update_storage_location(conn: &Connection, id: &str, mut loc: Value) -> Result<Value> {
         if let Some(obj) = loc.as_object_mut() {
             if let Ok(num) = id.parse::<i64>() {
-                obj.insert("id".to_string(), Value::Number(serde_json::Number::from(num)));
+                obj.insert(
+                    "id".to_string(),
+                    Value::Number(serde_json::Number::from(num)),
+                );
             } else {
                 obj.insert("id".to_string(), Value::String(id.to_string()));
             }
         }
-        let name = loc.get("name").and_then(|v| v.as_str()).unwrap_or("Storage Space");
+        let name = loc
+            .get("name")
+            .and_then(|v| v.as_str())
+            .unwrap_or("Storage Space");
         let data_str = serde_json::to_string(&loc).unwrap_or_default();
 
         conn.execute(
@@ -396,7 +421,6 @@ impl InventoryStore {
         Ok(conn.last_insert_rowid())
     }
 
-
     pub fn get_kv_meta_map(conn: &Connection) -> Result<serde_json::Map<String, Value>> {
         let mut stmt = conn.prepare("SELECT key, value FROM kv_meta")?;
         let rows = stmt.query_map([], |row| {
@@ -410,7 +434,6 @@ impl InventoryStore {
         }
         Ok(map)
     }
-
 
     pub fn complete_maintenance_task(
         conn: &Connection,
@@ -488,15 +511,9 @@ impl InventoryStore {
             .filter(|s| !s.trim().is_empty())
             .unwrap_or(action);
 
-        let cost = log_data
-            .get("cost")
-            .and_then(|c| c.as_f64())
-            .unwrap_or(0.0);
+        let cost = log_data.get("cost").and_then(|c| c.as_f64()).unwrap_or(0.0);
 
-        let notes = log_data
-            .get("notes")
-            .and_then(|n| n.as_str())
-            .unwrap_or("");
+        let notes = log_data.get("notes").and_then(|n| n.as_str()).unwrap_or("");
 
         let new_log = serde_json::json!({
             "id": next_log_id,
@@ -517,12 +534,21 @@ impl InventoryStore {
 
         // 3. Update maintenance schedule item if task_id provided
         if !task_id.trim().is_empty() {
-            if let Some(schedules) = obj.get_mut("maintenance_schedules").and_then(|s| s.as_array_mut()) {
+            if let Some(schedules) = obj
+                .get_mut("maintenance_schedules")
+                .and_then(|s| s.as_array_mut())
+            {
                 for task in schedules.iter_mut() {
                     if task.get("id").and_then(|id| id.as_str()) == Some(task_id) {
                         if let Some(task_obj) = task.as_object_mut() {
-                            task_obj.insert("last_performed_rounds".to_string(), serde_json::json!(current_rounds));
-                            task_obj.insert("last_performed_date".to_string(), serde_json::json!(date_str));
+                            task_obj.insert(
+                                "last_performed_rounds".to_string(),
+                                serde_json::json!(current_rounds),
+                            );
+                            task_obj.insert(
+                                "last_performed_date".to_string(),
+                                serde_json::json!(date_str),
+                            );
                         }
                         break;
                     }
@@ -550,9 +576,15 @@ impl InventoryStore {
     }
 
     pub fn log_range_session(conn: &Connection, session_data: Value) -> Result<Value> {
-        let firearm_id = session_data.get("firearm_id").and_then(|v| v.as_i64()).unwrap_or(0);
+        let firearm_id = session_data
+            .get("firearm_id")
+            .and_then(|v| v.as_i64())
+            .unwrap_or(0);
         let ammo_id = session_data.get("ammo_id").and_then(|v| v.as_i64());
-        let rounds = session_data.get("rounds_fired").and_then(|v| v.as_i64()).unwrap_or(0);
+        let rounds = session_data
+            .get("rounds_fired")
+            .and_then(|v| v.as_i64())
+            .unwrap_or(0);
 
         if rounds <= 0 {
             return Ok(serde_json::json!({
@@ -568,33 +600,51 @@ impl InventoryStore {
             .map(|s| s.to_string())
             .unwrap_or_else(current_date_string);
 
-        let notes = session_data.get("notes").and_then(|s| s.as_str()).unwrap_or("");
-        let location = session_data.get("location").and_then(|s| s.as_str()).unwrap_or("");
-        let cost = session_data.get("cost").and_then(|c| c.as_f64()).unwrap_or(0.0);
+        let notes = session_data
+            .get("notes")
+            .and_then(|s| s.as_str())
+            .unwrap_or("");
+        let location = session_data
+            .get("location")
+            .and_then(|s| s.as_str())
+            .unwrap_or("");
+        let cost = session_data
+            .get("cost")
+            .and_then(|c| c.as_f64())
+            .unwrap_or(0.0);
 
         let tx = conn.unchecked_transaction()?;
 
         let mut firearm_rounds = 0;
         let mut ammo_remaining = None;
-        let mut ammo_name = session_data.get("ammo_name").and_then(|s| s.as_str()).unwrap_or("").to_string();
+        let mut ammo_name = session_data
+            .get("ammo_name")
+            .and_then(|s| s.as_str())
+            .unwrap_or("")
+            .to_string();
 
         // 1. Deduct ammo if ammo_id provided
         if let Some(aid) = ammo_id {
             if aid > 0 {
-                let ammo_json_res: Result<String, _> = tx.query_row(
-                    "SELECT data FROM ammo WHERE id = ?1",
-                    params![aid],
-                    |r| r.get(0),
-                );
+                let ammo_json_res: Result<String, _> =
+                    tx.query_row("SELECT data FROM ammo WHERE id = ?1", params![aid], |r| {
+                        r.get(0)
+                    });
                 if let Ok(ajson) = ammo_json_res {
                     if let Ok(mut ammo_val) = serde_json::from_str::<Value>(&ajson) {
                         if let Some(aobj) = ammo_val.as_object_mut() {
                             if ammo_name.is_empty() {
-                                let mfg = aobj.get("manufacturer").and_then(|v| v.as_str()).unwrap_or("");
-                                let cal = aobj.get("caliber").and_then(|v| v.as_str()).unwrap_or("");
+                                let mfg = aobj
+                                    .get("manufacturer")
+                                    .and_then(|v| v.as_str())
+                                    .unwrap_or("");
+                                let cal =
+                                    aobj.get("caliber").and_then(|v| v.as_str()).unwrap_or("");
                                 let gr = match aobj.get("grain") {
                                     Some(Value::Number(n)) => format!(" {}gr", n),
-                                    Some(Value::String(s)) if !s.trim().is_empty() => format!(" {}gr", s.trim()),
+                                    Some(Value::String(s)) if !s.trim().is_empty() => {
+                                        format!(" {}gr", s.trim())
+                                    }
                                     _ => String::new(),
                                 };
                                 ammo_name = format!("{} {}{}", mfg, cal, gr).trim().to_string();
@@ -625,13 +675,19 @@ impl InventoryStore {
                             .and_then(|v| v.as_array())
                             .map(|logs| {
                                 logs.iter()
-                                    .filter(|l| l.get("type").and_then(|t| t.as_str()) == Some("Range"))
-                                    .map(|l| l.get("rounds_fired").and_then(|r| r.as_i64()).unwrap_or(0))
+                                    .filter(|l| {
+                                        l.get("type").and_then(|t| t.as_str()) == Some("Range")
+                                    })
+                                    .map(|l| {
+                                        l.get("rounds_fired").and_then(|r| r.as_i64()).unwrap_or(0)
+                                    })
                                     .sum::<i64>()
                             })
                             .unwrap_or(0);
-                        let existing_round_count =
-                            fobj.get("round_count").and_then(|v| v.as_i64()).unwrap_or(0);
+                        let existing_round_count = fobj
+                            .get("round_count")
+                            .and_then(|v| v.as_i64())
+                            .unwrap_or(0);
 
                         let next_log_id = fobj
                             .get("logs")
@@ -646,7 +702,11 @@ impl InventoryStore {
                             .unwrap_or(1);
 
                         let notes_combined = [
-                            if !location.is_empty() { format!("Location: {}", location) } else { String::new() },
+                            if !location.is_empty() {
+                                format!("Location: {}", location)
+                            } else {
+                                String::new()
+                            },
                             notes.to_string(),
                         ]
                         .into_iter()
@@ -691,14 +751,21 @@ impl InventoryStore {
                         .map(|mounts| {
                             mounts.iter().any(|m| {
                                 m.get("firearmId").and_then(|id| id.as_i64()) == Some(firearm_id)
-                                    || m.get("firearm_id").and_then(|id| id.as_i64()) == Some(firearm_id)
+                                    || m.get("firearm_id").and_then(|id| id.as_i64())
+                                        == Some(firearm_id)
                             })
                         })
                         .unwrap_or(false);
 
                     if is_mounted {
-                        let current_acc_rounds = acc_obj.get("round_count").and_then(|r| r.as_i64()).unwrap_or(0);
-                        acc_obj.insert("round_count".to_string(), serde_json::json!(current_acc_rounds + rounds));
+                        let current_acc_rounds = acc_obj
+                            .get("round_count")
+                            .and_then(|r| r.as_i64())
+                            .unwrap_or(0);
+                        acc_obj.insert(
+                            "round_count".to_string(),
+                            serde_json::json!(current_acc_rounds + rounds),
+                        );
                         updated = true;
                     }
                 }
@@ -792,7 +859,10 @@ impl InventoryStore {
         }))
     }
 
-    pub fn import_accessories_batch(conn: &Connection, accessories_list: Vec<Value>) -> Result<Value> {
+    pub fn import_accessories_batch(
+        conn: &Connection,
+        accessories_list: Vec<Value>,
+    ) -> Result<Value> {
         let tx = conn.unchecked_transaction()?;
         let mut inserted_count = 0;
         for acc in accessories_list {
@@ -803,7 +873,10 @@ impl InventoryStore {
         Ok(serde_json::json!({ "insertedCount": inserted_count }))
     }
 
-    pub fn import_components_batch(conn: &Connection, components_list: Vec<Value>) -> Result<Value> {
+    pub fn import_components_batch(
+        conn: &Connection,
+        components_list: Vec<Value>,
+    ) -> Result<Value> {
         let tx = conn.unchecked_transaction()?;
         let mut inserted_count = 0;
         for comp in components_list {
@@ -813,7 +886,6 @@ impl InventoryStore {
         tx.commit()?;
         Ok(serde_json::json!({ "insertedCount": inserted_count }))
     }
-
 
     pub fn get_config(conn: &Connection, key: &str) -> Result<Option<Value>> {
         let mut stmt = conn.prepare("SELECT value FROM kv_meta WHERE key = ?1")?;
@@ -917,10 +989,7 @@ impl InventoryStore {
                         } else {
                             "count"
                         };
-                        let current = cobj
-                            .get(field_key)
-                            .and_then(|v| v.as_f64())
-                            .unwrap_or(0.0);
+                        let current = cobj.get(field_key).and_then(|v| v.as_f64()).unwrap_or(0.0);
 
                         let deduction_in_comp_unit = if is_powder_grains {
                             let unit = cobj
@@ -1134,8 +1203,14 @@ mod tests {
 
         let firearms = InventoryStore::get_firearms(&conn).unwrap();
         let updated = &firearms[0];
-        assert_eq!(updated["maintenance_schedules"][0]["last_performed_rounds"], 400);
-        assert_eq!(updated["maintenance_schedules"][0]["last_performed_date"], "2026-09-15");
+        assert_eq!(
+            updated["maintenance_schedules"][0]["last_performed_rounds"],
+            400
+        );
+        assert_eq!(
+            updated["maintenance_schedules"][0]["last_performed_date"],
+            "2026-09-15"
+        );
         assert_eq!(updated["logs"].as_array().unwrap().len(), 3);
     }
 
@@ -1293,7 +1368,10 @@ mod tests {
         .unwrap();
 
         let mut skus = serde_json::Map::new();
-        skus.insert("0123456789".to_string(), serde_json::json!({ "name": "Test SKU" }));
+        skus.insert(
+            "0123456789".to_string(),
+            serde_json::json!({ "name": "Test SKU" }),
+        );
         InventoryStore::save_skus(&conn, skus).unwrap();
 
         InventoryStore::insert_activity_log(
@@ -1354,8 +1432,7 @@ mod tests {
                 .unwrap();
         assert_eq!(missing_res["success"], false);
         let zero_res =
-            InventoryStore::manufacture_handload_batch(&conn, 1, 0, serde_json::json!({}))
-                .unwrap();
+            InventoryStore::manufacture_handload_batch(&conn, 1, 0, serde_json::json!({})).unwrap();
         assert_eq!(zero_res["success"], false);
         let neg_res =
             InventoryStore::manufacture_handload_batch(&conn, 1, -5, serde_json::json!({}))
