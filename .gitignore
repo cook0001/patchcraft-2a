@@ -26,10 +26,8 @@ dist-ssr
 # Tauri build artifacts
 src-tauri/target
 
-# AI Agent rules & configurations
+# Local agent state directories
 .agents/
-AGENTS.md
-agents.md
 
 # Local scratch & developer notes
 Current_bugs
