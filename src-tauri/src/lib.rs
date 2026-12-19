@@ -19,7 +19,13 @@ fn next_temp_file_path(prefix: &str, ext: &str) -> std::path::PathBuf {
 fn sanitize_filename_stem(title: &str) -> String {
     let cleaned: String = title
         .chars()
-        .map(|c| if c.is_alphanumeric() || c == '_' || c == '-' { c } else { '_' })
+        .map(|c| {
+            if c.is_alphanumeric() || c == '_' || c == '-' {
+                c
+            } else {
+                '_'
+            }
+        })
         .collect();
     if cleaned.is_empty() {
         "document".to_string()
@@ -93,9 +99,10 @@ async fn compile_typst_pdf(typst_source: String) -> Result<Vec<u8>, String> {
             .spawn()
             .map_err(|e| format!("Failed to spawn typst binary: {e}"))?;
 
-        let writer_handle = child.stdin.take().map(|mut stdin| {
-            std::thread::spawn(move || stdin.write_all(typst_source.as_bytes()))
-        });
+        let writer_handle = child
+            .stdin
+            .take()
+            .map(|mut stdin| std::thread::spawn(move || stdin.write_all(typst_source.as_bytes())));
 
         let output = child
             .wait_with_output()
@@ -130,15 +137,16 @@ async fn trigger_system_print(
     html_content: String,
     _title: String,
 ) -> Result<String, String> {
-    let file_path = tauri::async_runtime::spawn_blocking(move || -> Result<std::path::PathBuf, String> {
-        let path = next_temp_file_path("wildcat_print", "html");
-        let final_html = inject_print_script(html_content);
-        std::fs::write(&path, final_html)
-            .map_err(|e| format!("Failed to write temporary print file: {e}"))?;
-        Ok(path)
-    })
-    .await
-    .map_err(|e| format!("Print file task failed: {e}"))??;
+    let file_path =
+        tauri::async_runtime::spawn_blocking(move || -> Result<std::path::PathBuf, String> {
+            let path = next_temp_file_path("wildcat_print", "html");
+            let final_html = inject_print_script(html_content);
+            std::fs::write(&path, final_html)
+                .map_err(|e| format!("Failed to write temporary print file: {e}"))?;
+            Ok(path)
+        })
+        .await
+        .map_err(|e| format!("Print file task failed: {e}"))??;
 
     let path_str = file_path.to_string_lossy().to_string();
     app.opener()
@@ -153,16 +161,17 @@ async fn trigger_system_pdf_print(
     pdf_data: Vec<u8>,
     title: String,
 ) -> Result<String, String> {
-    let file_path = tauri::async_runtime::spawn_blocking(move || -> Result<std::path::PathBuf, String> {
-        let clean_title = sanitize_filename_stem(&title);
-        let prefix = format!("wildcat_{clean_title}");
-        let path = next_temp_file_path(&prefix, "pdf");
-        std::fs::write(&path, pdf_data)
-            .map_err(|e| format!("Failed to write temporary PDF: {e}"))?;
-        Ok(path)
-    })
-    .await
-    .map_err(|e| format!("PDF file task failed: {e}"))??;
+    let file_path =
+        tauri::async_runtime::spawn_blocking(move || -> Result<std::path::PathBuf, String> {
+            let clean_title = sanitize_filename_stem(&title);
+            let prefix = format!("wildcat_{clean_title}");
+            let path = next_temp_file_path(&prefix, "pdf");
+            std::fs::write(&path, pdf_data)
+                .map_err(|e| format!("Failed to write temporary PDF: {e}"))?;
+            Ok(path)
+        })
+        .await
+        .map_err(|e| format!("PDF file task failed: {e}"))??;
 
     let path_str = file_path.to_string_lossy().to_string();
     app.opener()
@@ -291,7 +300,10 @@ mod tests {
 
     #[test]
     fn test_sanitize_filename_stem_strips_path_separators() {
-        assert_eq!(sanitize_filename_stem(".308 Win / 7.62 NATO"), "_308_Win___7_62_NATO");
+        assert_eq!(
+            sanitize_filename_stem(".308 Win / 7.62 NATO"),
+            "_308_Win___7_62_NATO"
+        );
         assert_eq!(sanitize_filename_stem("6.5_CM-Reamer"), "6_5_CM-Reamer");
         assert_eq!(sanitize_filename_stem(""), "document");
     }
