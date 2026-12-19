@@ -18,6 +18,8 @@ import {
   parseLegacyVolRecord,
   parseLegacyProRecord,
   parseLegacyBulRecord,
+  parseUniversalQDF,
+  parseWildcatSpecJSON,
 } from '../fileParsers';
 import { formatBrandName, formatPressure, formatTemperature } from '../formatters';
 
@@ -150,5 +152,73 @@ describe('fileParsers and recipe round-trips', () => {
     const migrated = normalizeSettings({ unitSystem: 'metric', odeStepSizeInches: 0.01 });
     expect(migrated.isMetric).toBe(true);
     expect(migrated.odeTimeStepUs).toBe(1.0);
+  });
+
+  it('parses Universal .qdf files and rejects incomplete or non-numeric definitions', () => {
+    const qdf = [
+      '; LoadBench QDF fixture',
+      '[Cartridge]',
+      'Name="6mm ARC Improved"',
+      'Standard=Wildcat',
+      'CaseLength_in=1.490',
+      'BulletDia_in=0.243',
+      'OverflowCapacity_grH2O=35.4',
+      'COAL_in=2.260',
+      'MaxPressure_bar=4275',
+      'RimDia_in=0.441',
+    ].join('\n');
+
+    const parsed = parseUniversalQDF(qdf);
+    expect(parsed).not.toBeNull();
+    expect(parsed?.name).toBe('6mm ARC Improved');
+    expect(parsed?.standard).toBe('Wildcat');
+    expect(parsed?.case_length_in).toBeCloseTo(1.49, 4);
+    expect(parsed?.overflow_capacity_gr_h2o).toBeCloseTo(35.4, 4);
+    expect(parsed?.max_pressure_bar).toBe(4275);
+    expect(parsed?.rim_diameter_in).toBeCloseTo(0.441, 4);
+
+    // Missing required physical fields must return null
+    expect(parseUniversalQDF('Name=Broken\nCaseLength_in=1.5\n')).toBeNull();
+    expect(parseUniversalQDF('CaseLength_in=1.5\nBulletDia_in=0.308\nOverflowCapacity_grH2O=54\n')).toBeNull();
+  });
+
+  it('parses canonical and legacy Wildcat Studio .wildcat/.wcs JSON and rejects .loadbench recipes', () => {
+    const canonicalWcs = JSON.stringify({
+      format: 'wildcat_cartridge_specification',
+      metadata: { id: '25_gt_wildcat', name: '25 GT Wildcat', standard: 'Wildcat', designer: 'Test' },
+      dimensions: { bullet_diameter_in: 0.257, case_length_in: 1.755, overall_length_in: 2.65, rim_diameter_in: 0.473 },
+      volumetrics: { gross_water_capacity_gr_h2o: 44.2 },
+      safety_limits: { max_pressure_psi: 62000 },
+    });
+    const parsed = parseWildcatSpecJSON(canonicalWcs);
+    expect(parsed).not.toBeNull();
+    expect(parsed?.id).toBe('25_gt_wildcat');
+    expect(parsed?.bullet_diameter_in).toBeCloseTo(0.257, 4);
+    expect(parsed?.overflow_capacity_gr_h2o).toBeCloseTo(44.2, 4);
+    expect(parsed?.max_pressure_psi).toBe(62000);
+    expect(parsed?.max_pressure_bar).toBeGreaterThan(4000);
+
+    // Legacy flat Wildcat JSON keys should still import cleanly
+    const legacyFlat = JSON.stringify({
+      name: '300 Legacy Wildcat',
+      bulletDiameter: 0.308,
+      caseLength: 2.015,
+      waterCapacityGrains: 56.0,
+      estPeakPressurePsi: 60000,
+    });
+    const legacyParsed = parseWildcatSpecJSON(legacyFlat);
+    expect(legacyParsed).not.toBeNull();
+    expect(legacyParsed?.name).toBe('300 Legacy Wildcat');
+    expect(legacyParsed?.coal_in).toBeCloseTo(2.765, 3);
+
+    // A .loadbench recipe must NOT be misclassified as a Wildcat spec
+    const recipe = JSON.stringify({
+      format: 'loadbench_recipe',
+      name: '6.5 Creedmoor Load',
+      propellant: { id: p65.id },
+      dimensions: { barrel_length_in: 24 },
+    });
+    expect(parseWildcatSpecJSON(recipe)).toBeNull();
+    expect(parseWildcatSpecJSON('{not-valid-json')).toBeNull();
   });
 });
