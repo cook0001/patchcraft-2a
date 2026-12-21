@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Added shared GitHub PR/issue comment slash commands workflow (`.github/workflows/slash-commands.yml`).
+
 ## [4.0.4] - 2026-12-18
 
 ### Changed
