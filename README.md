@@ -99,7 +99,7 @@ ArmoryVault is a personal recordkeeping tool. It does not provide legal advice a
 
 ## Support
 
-Optional support is welcome via [GitHub Sponsors](https://github.com/sponsors/cook0001) or [Ko-fi](https://ko-fi.com/patchcraft).
+ArmoryVault is free and open source; you can support development on [GitHub Sponsors](https://github.com/sponsors/cook0001) or [Ko-fi](https://ko-fi.com/patchcraft).
 
 ## License
 

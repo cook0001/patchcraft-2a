@@ -1,6 +1,10 @@
 # Changelog
 
-## [Unreleased]
+## [4.0.6] - 2026-12-22
+
+### Changed
+
+- Updated support wording in `README.md`.
 
 ## [4.0.5] - 2026-12-22
 
