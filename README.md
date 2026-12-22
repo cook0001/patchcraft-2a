@@ -6,11 +6,10 @@ This repository is the public home for source code and signed release builds, do
 
 ## Downloads and Signing
 
-Installers for macOS (Universal: Apple Silicon and Intel), Windows (x64 and ARM64), and Linux (x64 and ARM64: AppImage, `.deb`, `.rpm`) are published on [GitHub Releases](https://github.com/cook0001/wildcat-studio/releases) alongside `SHA256SUMS.txt`.
+Installers for macOS (Universal: Apple Silicon and Intel), Windows (x64 and ARM64), and Linux (x64 and ARM64: AppImage, `.deb`, `.rpm`) are published on [GitHub Releases](https://github.com/cook0001/wildcat-studio/releases) alongside `SHA256SUMS.txt` and detached signatures.
 
 - In-app updates check `latest.json` via `@tauri-apps/plugin-updater`, verify payloads against the bundled Minisign public key, and relaunch natively.
-- macOS Universal builds use Hardened Runtime (`minimumSystemVersion: "10.15"`, bundle identifier `com.wildcatstudio.desktop`) and are Developer ID signed locally via `npm run build:macos:signed -- --target universal-apple-darwin` before uploading to GitHub Releases.
-- Windows (x64 & ARM64) and Linux (x64 & ARM64) installers are built in GitHub Actions (`.github/workflows/release.yml`). Linux releases sign `.rpm` package headers with `rpmsign`, publish detached `.asc` signatures for Linux packages and `SHA256SUMS.txt`, and attach `wildcat-studio-signing-key.asc` when `GPG_PRIVATE_KEY` (or `LAUNCHPAD_GPG_KEY`) is configured. After uploading a locally signed macOS bundle, run the workflow with `finalize_only: true` to regenerate `SHA256SUMS.txt`, `SHA256SUMS.txt.asc`, and `latest.json`.
+- macOS Universal builds use Hardened Runtime and Apple Developer ID signing and notarization; Linux packages include GPG signatures (`*.asc`) and `wildcat-studio-signing-key.asc`.
 
 ## Architecture
 
@@ -34,14 +33,6 @@ Run the full pre-flight check suite (version sync, TypeScript, Vitest, Vite buil
 npm run verify
 ```
 
-To create local signed updater bundles, set `TAURI_SIGNING_PRIVATE_KEY` (generated via `npx tauri signer generate`) before running `npm run tauri build`.
-
-To build and verify a Developer ID codesigned macOS bundle locally using your installed Keychain certificate (and optional notarization environment variables):
-
-```bash
-npm run build:macos:signed
-```
-
 ## Security and Verification
 
 See [SECURITY.md](SECURITY.md) for vulnerability disclosure instructions and SHA-256, Apple Developer ID, Minisign, and Linux GPG verification commands.
@@ -58,7 +49,7 @@ All dimensions, water capacity calculations, forming notes, and predicted pressu
 
 ## Support
 
-Optional support is welcome via [GitHub Sponsors](https://github.com/sponsors/cook0001) or [Ko-fi](https://ko-fi.com/patchcraft).
+Support ongoing development on [GitHub Sponsors](https://github.com/sponsors/cook0001) or [Ko-fi](https://ko-fi.com/patchcraft).
 
 ## License
 
