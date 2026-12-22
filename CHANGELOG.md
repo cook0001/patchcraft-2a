@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.5] - 2026-12-22
+
+### Changed
+
+- Tightened UI copy, code comments, and historical changelog wording in `CHANGELOG.md`, `src/App.tsx`, and `src/components/UserGuideModal.tsx`.
+
 ## [1.2.4] - 2026-12-18
 
 ### Changed
@@ -90,22 +96,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Modernized Linux build dependencies to `libayatana-appindicator3-dev` and Node 22 LTS.
   - Added automated `SHA256SUMS.txt` generation and upload to GitHub Releases for installer verification on `armstrader.store/security`.
   - Added weekly automated security vulnerability audit (`audit.yml`) scanning Rust crates and npm packages.
-- **Comprehensive In-App User Manual Overhaul & Ecosystem Synchronization (`UserGuideModal.tsx`, `App.tsx`, `README.md`)**:
+- **In-App User Manual Overhaul & Ecosystem Synchronization (`UserGuideModal.tsx`, `App.tsx`, `README.md`)**:
   - Completely updated and synchronized the in-app User Guide with all recently introduced modules, mathematical solvers, toolroom gauges, and file interchange capabilities.
-  - Added dedicated comprehensive guide section for **Miller Twist Stability Spectrum ($S_g$)** (`twist-stability`), documenting the Don Miller empirical formulation, Bryan Litz spin drift velocity decay, 4-tier stability classifications ($<1.0$ unstable, $1.0-1.4$ marginally stable, $1.5-2.0$ fully stabilized, $>2.0$ over-stabilized), 5-twist comparative matrix, and an interactive 1-click launcher button to directly open the Twist Stability Modal.
+  - Added dedicated guide section for **Miller Twist Stability Spectrum ($S_g$)** (`twist-stability`), documenting the Don Miller empirical formulation, Bryan Litz spin drift velocity decay, 4-tier stability classifications ($<1.0$ unstable, $1.0-1.4$ marginally stable, $1.5-2.0$ fully stabilized, $>2.0$ over-stabilized), 5-twist comparative matrix, and an interactive 1-click launcher button to directly open the Twist Stability Modal.
   - Added dedicated guide section for **Case Forming Protocol & Donut Diagnostic Solver** (`case-forming`), detailing multi-stage neck reduction sizing dies, brass spring-back relief, 650°F-750°F temperature-indicating lacquers (Tempilaq) annealing protocols, and the internal neck "donut" hazard with an interactive 1-click launcher button to open the Case Forming Modal.
   - Added dedicated guide section for **Toolroom Headspace Gauges & Chamber Verification** (`headspace-gauges`), explaining datum circle diameter ($E_1$), GO gauge (+0.0000"), NO-GO gauge (+0.0040" to +0.0060"), and FIELD rejection limits (+0.0080" to +0.0100") with an interactive 1-click launcher button to open the Headspace Gauges Modal.
   - Added dedicated guide section for **Native OS Document Associations & File Interchange** (`file-interchange`), documenting macOS Finder double-click / "Open With" associations for `.wildcat` and `.wcs`, QuickLOAD `.vol` ingestion, LoadBench `.loadbench`/`.ldb` integration, and drag-and-drop window ingestion.
   - Updated **Engineering CAD Blueprints & Native Print Engine** (`exports-printing`), documenting single-page letter landscape scaling, authentic toolroom projectile blueprint geometry, and cross-platform native print/PDF preview bridge via Apple Preview.app and OS print spoolers.
   - Synchronized and updated ecosystem portal references across `UserGuideModal.tsx` and `README.md` (ArmsTrader web tools suite at `armstrader.store`, LoadBench Studio at `armstrader.store/loadbench`, RangeStudio at `armstrader.store/rangestudio`, ArmoryVault Companion at `armstrader.store/companion`, and legal terms modal link).
 - **Software License & Legal Terms Modal (`LicenseModal.tsx`, `Navbar.tsx`, `AboutModal.tsx`)**:
-  - Implemented dedicated, high-contrast modal dialog providing comprehensive legal and licensing transparency.
+  - Implemented dedicated, high-contrast modal dialog detailing legal terms and third-party licensing notices.
   - Divided into 4 structured sections: Proprietary Freeware EULA (permitted uses and reverse engineering prohibitions), Cleanroom Mathematical Formulation (Simpson 1000-slice volume integrator, Miller stability rule, Bryan Litz spin drift), Critical Toolroom & Reloading Safety Advisory (headspace gauge verification and 10% reduced starting charge protocols), and Third-Party Open Source Notices (Tauri, React, Three.js, Lucide Icons, Vite).
   - Added direct access link from the Settings dropdown menu (`menu-item-license-legal`) and an interactive cross-modal link from the About Wildcat Studio dialog.
   - Added 1-click full license copy button with clipboard confirmation and portal navigation to `armstrader.store/wildcat-studio`.
 - **Native OS File Association & Universal Import Suite (`src-tauri/tauri.conf.json`, `src-tauri/src/lib.rs`, `src/App.tsx`, `src/components/OpenCartridgeModal.tsx`, `src/utils/volumetrics.ts`)**:
   - Configured official macOS file associations (`CFBundleDocumentTypes` and `UTExportedTypeDeclarations`) in `tauri.conf.json` for `.wildcat` and `.wcs` files (`Owner`, `com.wildcatstudio.cartridge`, conforming to `public.data` and `public.json`) alongside QuickLOAD `.vol` and LoadBench `.loadbench`.
-  - Implemented native Tauri `RunEvent::Opened` AppleEvent listener and managed mutex state `PendingOpenFile` with `get_pending_open_file` command to seamlessly handle cold-start launches and live Finder "Open With" file opens.
+  - Implemented native Tauri `RunEvent::Opened` AppleEvent listener and managed mutex state `PendingOpenFile` with `get_pending_open_file` command to handle cold-start launches and live Finder "Open With" file opens.
   - Expanded in-app file picker filter to accept `.wildcat`, `.wcs`, `.vol`, `.json`, `.loadbench`, and `.ldb`.
   - Implemented universal `parseWildcatSpec` supporting official nested schema (`format: 'wildcat_cartridge_specification'`), flat specs, QuickLOAD `.vol`, and LoadBench formats with automatic dimensional and volumetric translation.
   - Added direct window drag-and-drop file ingestion across the application.
@@ -131,7 +137,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Restored full print functionality across all 5 app modals and technical sheets: Engineering Blueprint Sheet (`PrintableSheet.tsx`), Chamber Reamer CAD Blueprint (`ReamerCADShopPrint.tsx`), Reamer Toolmaker Requisition (`ReamerModal.tsx`), Case Forming Protocol (`FormingModal.tsx`), and Toolroom Headspace Gauge Inspection Sheet (`HeadspaceModal.tsx`).
 - **Engineering CAD Print Sheet Bullet Drawing Overhaul (`PrintableSheet.tsx`)**:
   - Replaced crude triangular cone bullet placeholder with authentic toolroom-grade projectile blueprint geometry: seated shank contour inside case neck (with hidden dashed profile), exposed cylindrical bearing surface shank, precision curved tangent ogive, blunted meplat tip, and extractor groove indentation.
-  - Added dedicated offset $G_1$ ballistic coefficient callout and fixed non-functioning print button with robust cross-platform vector print bridge.
+  - Added dedicated offset $G_1$ ballistic coefficient callout and fixed non-functioning print button with a cross-platform vector print bridge.
 - **Miller Twist Stability Modal Layout & Scroll Cut-off (`TwistStabilityModal.tsx`)**:
   - Resolved CSS flex container overflow clipping where the bottom stability spectrum card was cut off behind the footer.
   - Implemented `-webkit-backdrop-filter` preceding declaration, `flex: 1`, and `min-height: 0` for smooth scrolling.
@@ -150,7 +156,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Replaced silent browser downloads into `~/Downloads` with native Tauri OS save/open dialogs for `.wildcat`, `.loadbench`, `.vol`, `.qdf`, `.rsb`, and `.dxf` exports.
   - Implemented glassmorphic toast notification system with `-webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);` and custom Lucide vector status indicators.
 - **Rust Typst PDF Compilation Engine & Vector Print Bridge (`src-tauri/src/lib.rs`, `fileExport.ts`, `typstTemplates.ts`)**:
-  - Implemented native Rust commands `check_typst_available` and `compile_typst_pdf` leveraging host Typst binary (`/usr/local/bin/typst`) to generate manufacturer-ready Reamer Requisition and Case Forming Protocol PDFs.
+  - Implemented native Rust commands `check_typst_available` and `compile_typst_pdf` using the host Typst binary (`/usr/local/bin/typst`) to generate manufacturer-ready Reamer Requisition and Case Forming Protocol PDFs.
   - Implemented standalone vector HTML/SVG printable window fallback ensuring 100% print compatibility across macOS WKWebView, Windows, and Linux.
 - **Universal Searchable Cartridge Database Selector Modal (`CartridgePickerModal.tsx`)**:
   - Replaced unsearchable native HTML `<select>` dropdowns across Case Forming (`FormingModal.tsx`), Wildcat Wizard (`WildcatWizardModal.tsx`), and Chamber Setback (`SetbackModal.tsx`) with a fast, category-tabbed search modal indexing 268+ cartridges.
@@ -194,7 +200,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Proprietary Freeware License & Distribution Alignment (`package.json`, `README.md`, `LICENSE`)**:
   - Formalized proprietary free-to-use licensing model under the Wildcat Studio End User License Agreement.
   - Updated `package.json` to `"license": "SEE LICENSE IN LICENSE"`.
-  - Added comprehensive License section to `README.md` and removed raw emojis from documentation headers.
+  - Added License section to `README.md` and cleaned up documentation headers.
   - Established dedicated public binary release repository at [`cook0001/wildcat-studio`](https://github.com/cook0001/wildcat-studio) for pre-compiled standalone installers, checksums, and release verification.
   - Clarified in documentation that `armstrader.store` is a free digital utilities suite for firearm owners, not a marketplace.
   - Aligned binary release distribution references to `https://armstrader.store/wildcat-studio`.
@@ -203,7 +209,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Stores complete CAD dimensional parameters, volumetrics (overflow and usable H2O capacities), internal pressure ratings (bar/psi), reamer tooling geometry, and designer attribution.
 - **Direct LoadBench Recipe Export (`.loadbench` / `.ldb`)**:
   - Direct export bridge from Wildcat Studio into LoadBench (`application/vnd.loadbench.recipe+json`).
-  - Seamlessly ports donor parent case, case length, usable capacity, bullet geometry, and reamer specifications into handloading ladder workups.
+  - Ports donor parent case, case length, usable capacity, bullet geometry, and reamer specifications into handloading ladder workups.
 - **Designer Profile & Case Lineage**:
   - Added Designer field in `SaveCartridgeModal` with persistent `localStorage` storage (`wildcat_designer_name`).
   - Added Parent donor case input field and technical engineering notes textarea.

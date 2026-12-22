@@ -943,7 +943,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
               Technical CAD Exports & Engineering Documentation
             </h3>
             <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6, fontSize: '13px' }}>
-              Wildcat Studio provides comprehensive technical export pipelines for CNC toolpaths, ballistics simulation suites, 3D printing, and machine shop documentation.
+              Wildcat Studio provides technical export pipelines for CNC toolpaths, ballistics simulation suites, 3D printing, and machine shop documentation.
             </p>
           </div>
 
@@ -985,7 +985,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
               Vector Toolroom Engineering Prints & Native OS Print Bridge
             </h4>
             <p style={{ color: 'var(--text-secondary)', fontSize: '12px', lineHeight: 1.6 }}>
-              Generates official high-contrast light-mode technical drawing sheets with projection views, title block, SAAMI dimensional table, gunsmith tolerance notes, and authentic projectile blueprint geometry (bearing shank, tangent ogive, meplat, extractor groove). In native desktop mode, sheets leverage the native Tauri OS print bridge (<code>trigger_system_print</code> and <code>trigger_system_pdf_print</code>) for flawless direct printing and Apple Preview vector PDF rendering.
+              Generates official high-contrast light-mode technical drawing sheets with projection views, title block, SAAMI dimensional table, gunsmith tolerance notes, and authentic projectile blueprint geometry (bearing shank, tangent ogive, meplat, extractor groove). In native desktop mode, sheets use the native Tauri OS print bridge (<code>trigger_system_print</code> and <code>trigger_system_pdf_print</code>) for direct printing and Apple Preview vector PDF rendering.
             </p>
           </div>
 

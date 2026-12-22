@@ -724,7 +724,7 @@ function AppContent() {
         onPpiChange={setPpi}
       />
 
-      {/* Comprehensive User Guide & Technical Engineering Manual */}
+      {/* User Guide & Technical Engineering Manual */}
       <UserGuideModal
         isOpen={isUserGuideOpen}
         onClose={() => setIsUserGuideOpen(false)}
