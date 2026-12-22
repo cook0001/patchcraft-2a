@@ -67,7 +67,7 @@ describe('CSV Import Engine (RFC 4180 & Competitor Converters)', () => {
   });
 
   describe('Competitor Conversions', () => {
-    it('converts GunSafe CSV format seamlessly', () => {
+    it('converts GunSafe CSV format', () => {
       const gunSafeCsv = `Manufacturer,Model,Serial,Caliber,Type,Action,Barrel,Condition,Cost,Acquired Date,Seller\nRuger,10/22,241-99882,.22 LR,Rifle,Semi-Auto,18.5,Excellent,$349.99,05/14/2021,Bass Pro`;
       const parsed = parseRawCsv(gunSafeCsv);
       const mappings = autoMapHeaders(parsed.headers, 'firearms');

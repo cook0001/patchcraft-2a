@@ -81,7 +81,7 @@ export const ReportsSettingsSection: React.FC<ReportsSettingsSectionProps> = ({
         <h3 className="settings-section-title">Insurance & Reports</h3>
       </div>
       <p className="settings-section-desc">
-        Generate comprehensive documentation of your firearms and accessories for insurance or recordkeeping.
+        Generate detailed documentation of your firearms and accessories for insurance or recordkeeping.
       </p>
       <div className="settings-action-grid">
         <button

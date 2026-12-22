@@ -210,7 +210,7 @@ export const rifleCalibers = [
 ];
 
 /**
- * Comprehensive master list of bullet and projectile types (standard, match, defensive, and proprietary).
+ * Master list of bullet and projectile types (standard, match, defensive, and proprietary).
  */
 export const COMPREHENSIVE_BULLET_TYPES = [
   // Standard & Military Types

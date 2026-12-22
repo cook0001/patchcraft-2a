@@ -355,7 +355,7 @@ export const Accessories: React.FC = () => {
         <div>
           <h1>Accessories & Optics</h1>
           <p className="page-subtitle">
-            Track sights, suppressors, mounts, and tactical gear with comprehensive detail cards.
+            Track sights, suppressors, mounts, and tactical gear with detailed item cards.
           </p>
         </div>
         <button className="btn-primary" onClick={openNewModal}>

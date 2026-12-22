@@ -2,9 +2,12 @@
 
 ## [Unreleased]
 
+## [4.0.5] - 2026-12-22
+
 ### Changed
 
 - Added shared GitHub PR/issue comment slash commands workflow (`.github/workflows/slash-commands.yml`).
+- Tightened UI copy, code comments, and test descriptions across `ReportsSettingsSection.tsx`, `Accessories.tsx`, `caliberHelpers.ts`, `csvImport.test.ts`, and `scrollRestoration.ts`.
 
 ## [4.0.4] - 2026-12-18
 

@@ -5,7 +5,7 @@ import { useLocation } from 'react-router-dom';
 const scrollPositions: Record<string, number> = {};
 
 /**
- * Robust scroll restoration hook for inner scrollable containers.
+ * Scroll restoration hook for inner scrollable containers.
  * Saves scroll position per route pathname during active scrolling and reliably
  * restores it when navigating back, even after asynchronous data fetching (e.g. firearms/ammo API loads).
  */
