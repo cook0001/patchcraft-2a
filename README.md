@@ -39,16 +39,9 @@ npm run tauri dev
 npm run verify
 ```
 
-## Release Signing
+## Release Verification
 
-GitHub Actions (`.github/workflows/release.yml`) signs macOS builds with Apple Developer ID code signing (plus optional notarization), signs Linux packages and `SHA256SUMS.txt` with GPG, and signs Tauri auto-updater payloads with Minisign. Configure the following repository secrets before tagging a release:
-
-- macOS code signing: `APPLE_CERTIFICATE` and `APPLE_CERTIFICATE_PASSWORD` (or `CSC_LINK` and `CSC_KEY_PASSWORD`), plus optional `APPLE_SIGNING_IDENTITY`.
-- macOS notarization (optional): either App Store Connect API credentials (`APPLE_API_KEY`, `APPLE_API_ISSUER`, `APPLE_API_KEY_P8`) or Apple ID credentials (`APPLE_ID`, `APPLE_PASSWORD` or `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`).
-- Linux GPG signing: `GPG_PRIVATE_KEY` (or `LAUNCHPAD_GPG_KEY`), plus optional `GPG_PASSPHRASE` (or `LAUNCHPAD_GPG_PASSPHRASE`) and `GPG_KEY_ID`.
-- Tauri updater signing: `TAURI_SIGNING_PRIVATE_KEY` and optional `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
-
-See [SECURITY.md](SECURITY.md) for artifact verification commands.
+Signed installers for macOS, Windows, and Linux are published on [GitHub Releases](https://github.com/cook0001/loadbench-source/releases) alongside `SHA256SUMS.txt` and detached signatures. See [SECURITY.md](SECURITY.md) for checksum, Developer ID, GPG, and Minisign verification commands.
 
 ## Related Projects
 
@@ -63,7 +56,7 @@ All pressure, velocity, and trajectory values are mathematical approximations. A
 
 ## Support
 
-Optional support is welcome via [GitHub Sponsors](https://github.com/sponsors/cook0001) or [Ko-fi](https://ko-fi.com/patchcraft).
+Support development via [GitHub Sponsors](https://github.com/sponsors/cook0001) or [Ko-fi](https://ko-fi.com/patchcraft).
 
 ## License
 
