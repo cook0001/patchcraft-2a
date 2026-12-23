@@ -5,7 +5,7 @@
   "description": "ArmoryVault offline firearm, ammunition, and compliance vault (Tauri v2 + Rust)",
   "homepage": "https://2a.patchcraft.dev/#armoryvault",
   "private": true,
-  "license": "BSD-3-Clause",
+  "license": "CPAL-1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
