@@ -60,4 +60,9 @@ Support development via [GitHub Sponsors](https://github.com/sponsors/cook0001) 
 
 ## License
 
-LoadBench is open-source software licensed under the [BSD 3-Clause License](LICENSE).
+LoadBench is dual-licensed:
+
+- **Open Source (CPAL-1.0):** Licensed under the [Common Public Attribution License Version 1.0 (CPAL-1.0)](LICENSE). Distributions and External Deployments (including network services) of Covered Code or Modifications must make corresponding Source Code available under CPAL-1.0, preserve Exhibit A notices, and display Exhibit B attribution (`Powered by LoadBench (PatchCraft)`, `Copyright (c) 2026 Daniel Cook (cook0001). All Rights Reserved.`, `https://github.com/cook0001/loadbench-source`).
+- **Commercial License:** Closed-source forks, white-labeling, OEM bundling, and attribution waivers are available under a Commercial License from Daniel Cook (d/b/a PatchCraft). See [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md) and [patchcraft.dev/licensing/](https://patchcraft.dev/licensing/).
+
+See [NOTICE](NOTICE) (including 17 U.S.C. § 1202 Copyright Management Information notice), [TRADEMARKS.md](TRADEMARKS.md), and [docs/DISCLAIMER.md](docs/DISCLAIMER.md) for trademark boundaries and domain-specific safety/operational disclaimers.

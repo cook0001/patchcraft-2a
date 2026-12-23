@@ -28,4 +28,4 @@ Stop firing immediately and inspect fired cases if you observe any overpressure 
 
 ## 4. Limitation of Liability
 
-LoadBench is provided "as is" under the [BSD 3-Clause License](../LICENSE), without warranty of any kind. You assume full responsibility for verifying and safely assembling any ammunition.
+LoadBench is provided "as is" under the [CPAL-1.0 License](../LICENSE) or an executed Commercial License ([COMMERCIAL-LICENSE.md](../COMMERCIAL-LICENSE.md)), without warranty of any kind. You assume full responsibility for verifying and safely assembling any ammunition.
