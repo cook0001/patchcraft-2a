@@ -1,3 +1,23 @@
+// SPDX-License-Identifier: CPAL-1.0
+// Copyright (c) 2026 Daniel Cook (cook0001), d/b/a PatchCraft. All Rights Reserved.
+//
+// The contents of this file are subject to the Common Public Attribution License
+// Version 1.0 (the "License"); you may not use this file except in compliance
+// with the License. You may obtain a copy of the License at
+// https://opensource.org/license/CPAL-1.0. The License is based on the Mozilla
+// Public License Version 1.1 but Sections 14 and 15 have been added to cover use
+// of software over a computer network and provide for limited attribution for
+// the Original Developer. In addition, Exhibit A has been modified to be
+// consistent with Exhibit B.
+//
+// Software distributed under the License is distributed on an "AS IS" basis,
+// WITHOUT WARRANTY OF ANY KIND, either express or implied. See the License for
+// the specific language governing rights and limitations under the License.
+//
+// The Original Code is Wildcat Studio.
+// The Initial Developer of the Original Code is Daniel Cook (cook0001).
+// Commercial dual-licensing is available at https://patchcraft.dev/licensing/.
+
 import React, { useMemo, useRef } from 'react';
 import { CartridgeSpec } from '../types/cartridge';
 import { calculateVolumetrics, calculateReamerSpecs } from '../utils/volumetrics';
@@ -467,11 +487,15 @@ export const PrintableSheet: React.FC<PrintableSheetProps> = ({
                 <div>DATE: <strong>{new Date().toLocaleDateString()}</strong></div>
                 <div>SCALE: <strong>NTS (FIT)</strong></div>
                 <div>TOLERANCE: <strong>±0.0005"</strong></div>
-                <div>APPROVED: <strong>WILDCAT STUDIO</strong></div>
+                <div>SOURCE: <strong>WILDCAT STUDIO (UNVERIFIED)</strong></div>
               </div>
             </div>
           </div>
 
+        </div>
+
+        <div style={{ marginTop: '6px', paddingTop: '4px', borderTop: '1px solid #cbd5e1', fontSize: '9px', color: '#475569' }}>
+          SAFETY NOTICE (Wildcat Studio / CPAL-1.0): Theoretical drafting approximation only. Independently verify dimensions with a qualified toolmaker and calibrated GO/NO-GO headspace gauges before cutting metal or loading live ammunition. Provided AS IS without warranty.
         </div>
 
       </div>

@@ -40,3 +40,7 @@ When adding or correcting a cartridge preset in `src/data/cartridges/`:
 ## Reporting Security Issues
 
 Do not open public issues for security vulnerabilities. Follow the private disclosure instructions in [SECURITY.md](SECURITY.md).
+
+## Licensing & Developer Certificate of Origin (DCO)
+
+By submitting a pull request or contribution to this repository, you certify that your submission complies with the [Developer Certificate of Origin (DCO 1.1)](https://developercertificate.org/) (please include a `Signed-off-by: Your Name <email>` trailer on commits), and you agree that your contribution is licensed to Daniel Cook (d/b/a PatchCraft) and all recipients under the repository's [CPAL-1.0 License](LICENSE) and may also be included in commercial dual-licensed distributions offered under [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).

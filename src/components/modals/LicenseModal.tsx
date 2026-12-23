@@ -1,3 +1,23 @@
+// SPDX-License-Identifier: CPAL-1.0
+// Copyright (c) 2026 Daniel Cook (cook0001), d/b/a PatchCraft. All Rights Reserved.
+//
+// The contents of this file are subject to the Common Public Attribution License
+// Version 1.0 (the "License"); you may not use this file except in compliance
+// with the License. You may obtain a copy of the License at
+// https://opensource.org/license/CPAL-1.0. The License is based on the Mozilla
+// Public License Version 1.1 but Sections 14 and 15 have been added to cover use
+// of software over a computer network and provide for limited attribution for
+// the Original Developer. In addition, Exhibit A has been modified to be
+// consistent with Exhibit B.
+//
+// Software distributed under the License is distributed on an "AS IS" basis,
+// WITHOUT WARRANTY OF ANY KIND, either express or implied. See the License for
+// the specific language governing rights and limitations under the License.
+//
+// The Original Code is Wildcat Studio.
+// The Initial Developer of the Original Code is Daniel Cook (cook0001).
+// Commercial dual-licensing is available at https://patchcraft.dev/licensing/.
+
 import React, { useState } from 'react';
 import { 
   X, 
@@ -11,6 +31,7 @@ import {
   ExternalLink 
 } from 'lucide-react';
 import { openExternalLink } from '../../utils/openExternal';
+import cpalLicenseRaw from '../../../LICENSE?raw';
 
 interface LicenseModalProps {
   isOpen: boolean;
@@ -22,38 +43,15 @@ type TabKey = 'eula' | 'algorithms' | 'safety' | 'opensource';
 
 const APP_VER = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.2.0';
 
-const FULL_LICENSE_TEXT = `WILDCAT STUDIO — BSD 3-CLAUSE LICENSE & ENGINEERING SAFETY NOTICE
-Version ${APP_VER} • Copyright (c) 2026 Daniel Cook (cook0001)
+const FULL_LICENSE_TEXT = `WILDCAT STUDIO — CPAL-1.0 / COMMERCIAL DUAL-LICENSE & ENGINEERING SAFETY NOTICE
+Version ${APP_VER} • Copyright (c) 2026 Daniel Cook (cook0001), d/b/a PatchCraft. All Rights Reserved.
+Powered by Wildcat Studio (PatchCraft) • https://github.com/cook0001/wildcat-studio
+Commercial Licensing: https://patchcraft.dev/licensing/ (support@patchcraft.dev)
 
-BSD 3-Clause License
+${cpalLicenseRaw.trim()}
 
-Copyright (c) 2026 Daniel Cook (cook0001)
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are met:
-
-1. Redistributions of source code must retain the above copyright notice, this
-   list of conditions and the following disclaimer.
-
-2. Redistributions in binary form must reproduce the above copyright notice,
-   this list of conditions and the following disclaimer in the documentation
-   and/or other materials provided with the distribution.
-
-3. Neither the name of the copyright holder nor the names of its
-   contributors may be used to endorse or promote products derived from
-   this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
-AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
-FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
-DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
-SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
-OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+COPYRIGHT MANAGEMENT INFORMATION NOTICE (17 U.S.C. § 1202)
+All copyright notices, SPDX headers, and CPAL-1.0 Exhibit A/B attribution notices constitute Copyright Management Information protected under 17 U.S.C. § 1202 and may not be removed or altered without authorization.
 
 MATHEMATICAL IMPLEMENTATION & ATTRIBUTION
 All mathematical and ballistic calculations implemented in Wildcat Studio are independent derivations:
@@ -175,7 +173,7 @@ export const LicenseModal: React.FC<LicenseModalProps> = ({
                   color: 'var(--cad-cyan)',
                   border: '1px solid rgba(79, 143, 214, 0.3)'
                 }}>
-                  BSD 3-Clause
+                  CPAL-1.0 / Dual
                 </span>
               </div>
               <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>
@@ -214,7 +212,7 @@ export const LicenseModal: React.FC<LicenseModalProps> = ({
           flexShrink: 0
         }}>
           {[
-            { key: 'eula', label: 'BSD 3-Clause License', icon: FileText },
+            { key: 'eula', label: 'CPAL-1.0 / Commercial', icon: FileText },
             { key: 'algorithms', label: 'Algorithms & Formulas', icon: Code2 },
             { key: 'safety', label: 'Safety & Liability Advisory', icon: AlertTriangle },
             { key: 'opensource', label: 'Open Source Notices', icon: ShieldCheck },
@@ -270,19 +268,19 @@ export const LicenseModal: React.FC<LicenseModalProps> = ({
                 color: '#e2e8f0'
               }}>
                 <strong style={{ color: 'var(--cad-cyan)', display: 'block', marginBottom: '4px' }}>
-                  BSD 3-Clause Open-Source Grant
+                  CPAL-1.0 &amp; Commercial Dual-License
                 </strong>
-                Wildcat Studio is open-source software licensed under the BSD 3-Clause License for individual gunsmiths, toolmakers, cartridge wildcatters, researchers, and precision shooting enthusiasts. You are free to use, study, modify, distribute, and build upon both the source code and binaries.
+                Wildcat Studio is dual-licensed under the Common Public Attribution License Version 1.0 (CPAL-1.0) and commercial licenses from Daniel Cook (d/b/a PatchCraft) at <a href="https://patchcraft.dev/licensing/" onClick={(e) => { e.preventDefault(); openExternalLink('https://patchcraft.dev/licensing/'); }} style={{ color: 'var(--cad-cyan)', textDecoration: 'underline', cursor: 'pointer' }}>patchcraft.dev/licensing/</a>. Powered by Wildcat Studio (PatchCraft).
               </div>
 
               <div>
                 <h4 style={{ color: '#fff', fontSize: '13px', fontWeight: 700, margin: '0 0 6px 0' }}>
-                  1. Permitted Uses &amp; Rights (BSD-3-Clause)
+                  1. Permitted Uses &amp; Conditions (CPAL-1.0)
                 </h4>
                 <ul style={{ paddingLeft: '20px', margin: '0 0 10px 0' }}>
                   <li>Designing, editing, saving, and sharing custom cartridge specifications in open interchange formats (<code>.wildcat</code>, <code>.wcs</code>, <code>.qdf</code>, <code>.vol</code>).</li>
                   <li>Exporting engineering blueprints, reamer requisition forms, DXF vectors, and 3D STL meshes for chamber tooling and reloading experimentation.</li>
-                  <li>Redistributing and using source and binary forms, with or without modification, under the terms of the BSD 3-Clause License (retaining copyright notices and without using author/contributor names for endorsement without permission).</li>
+                  <li>Redistributing or deploying modified versions under CPAL-1.0 requires releasing corresponding Source Code (including External Deployments), retaining Exhibit A/B notices, and displaying attribution (<code>Powered by Wildcat Studio (PatchCraft)</code>). For closed-source forks, white-labeling, or attribution waivers, purchase a Commercial License at <code>patchcraft.dev/licensing/</code>.</li>
                   <li>Reviewing source code, submitting pull requests, and building release binaries directly from the public GitHub repository (<a href="https://github.com/cook0001/wildcat-studio" onClick={(e) => { e.preventDefault(); openExternalLink('https://github.com/cook0001/wildcat-studio'); }} style={{ color: 'var(--cad-cyan)', textDecoration: 'underline', cursor: 'pointer' }}>github.com/cook0001/wildcat-studio</a>).</li>
                 </ul>
               </div>
