@@ -1,7 +1,7 @@
 {
   "name": "wildcat-studio",
   "private": true,
-  "version": "1.2.6",
+  "version": "1.2.7",
   "description": "Wildcat Studio — Desktop cartridge CAD, chamber reamer modeling, and internal volumetrics suite",
   "homepage": "https://2a.patchcraft.dev/#wildcat-studio",
   "license": "CPAL-1.0",
