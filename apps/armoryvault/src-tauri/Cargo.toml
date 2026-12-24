@@ -1,0 +1,68 @@
+[package]
+name = "armoryvault_desktop_tauri"
+version = "4.0.7"
+description = "ArmoryVault offline firearm, ammunition, and compliance vault"
+authors = ["cook0001"]
+license = "CPAL-1.0"
+homepage = "https://2a.patchcraft.dev/#armoryvault"
+repository = "https://github.com/cook0001/armoryvault-source"
+edition = "2021"
+
+[lib]
+name = "armoryvault_desktop_tauri_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+tauri-plugin-dialog = { version = "2", default-features = false, features = ["xdg-portal"] }
+tauri-plugin-clipboard-manager = "2"
+tauri-plugin-process = "2"
+tauri-plugin-os = "2"
+tauri-plugin-updater = "2"
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# In-memory working database (zero plaintext SQLite on disk)
+rusqlite = { version = "0.44", features = ["bundled"] }
+
+# Cryptography: Argon2id + AES-256-GCM + key zeroization (+ PBKDF2 for legacy v2/v3 import)
+argon2 = { version = "0.6", default-features = false, features = ["alloc", "zeroize"] }
+aes-gcm = "0.11"
+zeroize = { version = "1.9", features = ["zeroize_derive"] }
+pbkdf2 = { version = "0.13", default-features = false, features = ["hmac"] }
+sha2 = "0.11"
+hmac = "0.13"
+rand = "0.10"
+hex = "0.4"
+
+# Native in-process PDF generation
+pdf-writer = "0.16"
+
+# Media, thumbnails, ZIP archives, and explicit UPC lookup
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+zip = { version = "9", default-features = false, features = ["deflate"] }
+base64 = "0.23"
+reqwest = { version = "0.13", default-features = false, features = ["default-tls", "json"] }
+rfd = { version = "0.18", default-features = false, features = ["xdg-portal"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+dirs = "7"
+percent-encoding = "2.3"
+uuid = { version = "1", features = ["v4"] }
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
