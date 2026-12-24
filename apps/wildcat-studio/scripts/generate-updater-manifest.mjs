@@ -98,7 +98,7 @@ export function buildUpdaterManifest({ assetsDir, repo, tagName, notes }) {
   attach('linux-aarch64-rpm', linuxArm64Rpm);
 
   return {
-    version: tagName.replace(/^v/, ''),
+    version: tagName.replace(/^(?:wildcat-studio-)?v/, ''),
     notes: notes?.trim() || 'Wildcat Studio desktop release.',
     pub_date: new Date().toISOString(),
     platforms,

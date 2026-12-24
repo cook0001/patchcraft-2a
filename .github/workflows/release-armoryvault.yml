@@ -149,6 +149,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           projectPath: apps/armoryvault
           args: ${{ matrix.args }}
@@ -181,7 +182,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    if: ${{ always() && (startsWith(github.ref, 'refs/tags/armoryvault-v') || github.event.inputs.create_release == 'true') && !contains(needs.build-tauri.result, 'failure') && !contains(needs.build-tauri.result, 'cancelled') }}
+    if: ${{ always() && (startsWith(github.ref, 'refs/tags/armoryvault-v') || github.event.inputs.create_release == 'true' || inputs.finalize_only == true) && !contains(needs.build-tauri.result, 'failure') && !contains(needs.build-tauri.result, 'cancelled') }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7

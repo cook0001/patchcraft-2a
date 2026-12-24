@@ -412,8 +412,8 @@ jobs:
           set -euo pipefail
           shopt -s nullglob
 
-          if [[ ! "$TAG_NAME" =~ ^v ]]; then
-            echo "::error::Invalid release tag '$TAG_NAME' (expected a tag starting with 'v')."
+          if [[ ! "$TAG_NAME" =~ ^loadbench-v ]]; then
+            echo "::error::Invalid release tag '$TAG_NAME' (expected a tag starting with 'loadbench-v')."
             exit 1
           fi
 
@@ -495,15 +495,15 @@ jobs:
               fi
 
               if [ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
-                APP_VERSION="${TAG_NAME#v}"
+                APP_VERSION="${TAG_NAME#loadbench-v}"
                 if [ -f latest.json ]; then
-                  APP_VERSION="$(node -p "JSON.parse(require('fs').readFileSync('latest.json', 'utf8')).version || '${TAG_NAME#v}'")"
+                  APP_VERSION="$(node -p "JSON.parse(require('fs').readFileSync('latest.json', 'utf8')).version || '${TAG_NAME#loadbench-v}'")"
                 fi
                 ../node_modules/.bin/tauri signer sign --app-version "$APP_VERSION" "$rpm_file"
                 gh release upload "$TAG_NAME" "${rpm_file}.sig" --clobber
 
                 if [ -f latest.json ]; then
-                  RPM_ASSET_URL="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG_NAME}" --jq ".assets[] | select(.name == \"${rpm_file}\") | .url")"
+                  RPM_ASSET_URL="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG_NAME}" --jq ".assets[] | select(.name == \"${rpm_file}\") | .browser_download_url")"
                   if [ -z "$RPM_ASSET_URL" ]; then
                     echo "::error::Failed to resolve GitHub release asset URL for ${rpm_file}."
                     exit 1
