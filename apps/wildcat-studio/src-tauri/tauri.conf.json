@@ -1,0 +1,90 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Wildcat Studio",
+  "version": "1.2.7",
+  "identifier": "com.wildcatstudio.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Wildcat Studio",
+        "width": 1400,
+        "height": 900,
+        "minWidth": 1050,
+        "minHeight": 720,
+        "center": true,
+        "dragDropEnabled": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost https://github.com https://objects.githubusercontent.com https://api.github.com"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "createUpdaterArtifacts": true,
+    "macOS": {
+      "minimumSystemVersion": "10.15",
+      "hardenedRuntime": true
+    },
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "fileAssociations": [
+      {
+        "ext": ["wildcat", "wcs"],
+        "name": "Wildcat Studio Cartridge Specification",
+        "mimeType": "application/vnd.wildcatstudio.cartridge+json",
+        "role": "Editor",
+        "rank": "Owner",
+        "exportedType": {
+          "identifier": "com.wildcatstudio.cartridge",
+          "conformsTo": ["public.data", "public.json"]
+        }
+      },
+      {
+        "ext": ["vol"],
+        "name": "QuickLOAD Volumetric Cartridge Data",
+        "mimeType": "text/plain",
+        "role": "Viewer",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["loadbench", "ldb"],
+        "name": "LoadBench Recipe Interchange",
+        "mimeType": "application/vnd.loadbench.recipe+json",
+        "role": "Viewer",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["grtload"],
+        "name": "Gordon's Reloading Tool Cartridge Data",
+        "mimeType": "application/xml",
+        "role": "Viewer",
+        "rank": "Alternate"
+      }
+    ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEJGODY4OTA3MDk1M0UwMkMKUldRczRGTUpCNG1Hdi9Ram4yVTZNdy9jVmlnOWN2WENKK3I2US9VWUtoQXlyS2NyWFM5TE5tYUwK",
+      "endpoints": [
+        "https://updates.patchcraft.dev/wildcat-studio/latest.json",
+        "https://github.com/cook0001/wildcat-studio/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}

@@ -1,0 +1,175 @@
+// SPDX-License-Identifier: CPAL-1.0
+// Copyright (c) 2026 Daniel Cook (cook0001), d/b/a PatchCraft. All Rights Reserved.
+//
+// The contents of this file are subject to the Common Public Attribution License
+// Version 1.0 (the "License"); you may not use this file except in compliance
+// with the License. You may obtain a copy of the License at
+// https://opensource.org/license/CPAL-1.0. The License is based on the Mozilla
+// Public License Version 1.1 but Sections 14 and 15 have been added to cover use
+// of software over a computer network and provide for limited attribution for
+// the Original Developer. In addition, Exhibit A has been modified to be
+// consistent with Exhibit B.
+//
+// Software distributed under the License is distributed on an "AS IS" basis,
+// WITHOUT WARRANTY OF ANY KIND, either express or implied. See the License for
+// the specific language governing rights and limitations under the License.
+//
+// The Original Code is Wildcat Studio.
+// The Initial Developer of the Original Code is Daniel Cook (cook0001).
+// Commercial dual-licensing is available at https://patchcraft.dev/licensing/.
+
+import { save } from '@tauri-apps/plugin-dialog';
+import { writeFile, writeTextFile } from '@tauri-apps/plugin-fs';
+import { invoke } from '@tauri-apps/api/core';
+
+export interface SaveExportOptions {
+  defaultFileName: string;
+  filters?: { name: string; extensions: string[] }[];
+  content: string | Uint8Array;
+  mimeType?: string;
+  title?: string;
+}
+
+interface SaveResult {
+  success: boolean;
+  cancelled?: boolean;
+  path?: string;
+  error?: string;
+}
+
+/**
+ * Universally saves a file using Tauri v2 native save dialog and filesystem API,
+ * with graceful browser fallback if running in web/preview mode.
+ */
+export async function saveExportFile(options: SaveExportOptions): Promise<SaveResult> {
+  const { defaultFileName, filters, content, mimeType = 'text/plain;charset=utf-8', title = 'Save File' } = options;
+  const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+
+  if (isTauri) {
+    try {
+      const selectedPath = await save({
+        title,
+        defaultPath: defaultFileName,
+        filters: filters || [{ name: 'All Files', extensions: ['*'] }],
+      });
+
+      if (!selectedPath) {
+        return { success: false, cancelled: true };
+      }
+
+      if (typeof content === 'string') {
+        await writeTextFile(selectedPath, content);
+      } else {
+        await writeFile(selectedPath, content);
+      }
+
+      return { success: true, path: selectedPath };
+    } catch (tauriError) {
+      return {
+        success: false,
+        error: tauriError instanceof Error ? tauriError.message : String(tauriError),
+      };
+    }
+  }
+
+  try {
+    const blob = typeof content === 'string'
+      ? new Blob([content], { type: mimeType })
+      : new Blob([content as unknown as BlobPart], { type: mimeType });
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = defaultFileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    return { success: true, path: defaultFileName };
+  } catch (browserError) {
+    return {
+      success: false,
+      error: browserError instanceof Error ? browserError.message : String(browserError),
+    };
+  }
+}
+
+/**
+ * Checks whether the native Typst CLI is installed and discoverable on the host system.
+ */
+export async function isTypstAvailable(): Promise<boolean> {
+  if (typeof window === 'undefined' || !('__TAURI_INTERNALS__' in window)) {
+    return false;
+  }
+  try {
+    return await invoke<boolean>('check_typst_available');
+  } catch (err) {
+    console.warn('Typst availability check failed:', err);
+    return false;
+  }
+}
+
+/**
+ * Compiles Typst source markup directly to a raw PDF byte array using the native Rust command.
+ */
+export async function compileTypstToPdf(typstSource: string): Promise<Uint8Array> {
+  const bytes = await invoke<number[]>('compile_typst_pdf', { typstSource });
+  return new Uint8Array(bytes);
+}
+
+/**
+ * Standalone zero-dependency system print bridge.
+ * Passes the isolated vector document to the native Rust trigger_system_print command
+ * which writes it to the OS temp directory and launches the system print sheet,
+ * or falls back to window.open / window.print() in non-Tauri environments.
+ */
+export async function openStandalonePrintWindow(htmlContent: string, title: string = 'Print Document'): Promise<void> {
+  const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+  if (isTauri) {
+    try {
+      // 1. Primary path: Native Rust system print bridge (bypasses WKWebView restrictions completely)
+      await invoke<string>('trigger_system_print', { htmlContent, title });
+      return;
+    } catch (tauriErr) {
+      console.warn('Native trigger_system_print failed, falling back to browser window:', tauriErr);
+    }
+  }
+
+  // 2. Fallback for plain browser / Vite preview environments
+  const printWindow = window.open('', '_blank', 'width=1100,height=850');
+  if (printWindow) {
+    printWindow.document.open();
+    printWindow.document.write(htmlContent);
+    printWindow.document.title = title;
+    printWindow.document.close();
+    printWindow.focus();
+    setTimeout(() => {
+      try {
+        printWindow.print();
+      } catch (err) {
+        console.warn('Print call failed in print window:', err);
+      }
+    }, 400);
+  } else {
+    window.print();
+  }
+}
+
+/**
+ * Direct native PDF print/preview bridge.
+ * Writes compiled Typst PDF bytes to a temporary file and launches the native system viewer
+ * (Apple Preview.app on macOS) for immediate toolroom printing or review.
+ */
+export async function openNativePdfPrint(pdfBytes: Uint8Array, title: string = 'Document'): Promise<void> {
+  try {
+    await invoke<string>('trigger_system_pdf_print', {
+      pdfData: Array.from(pdfBytes),
+      title,
+    });
+  } catch (err) {
+    console.error('Failed to launch native PDF print viewer:', err);
+    throw err;
+  }
+}
+

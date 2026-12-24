@@ -1,0 +1,200 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  schedule:
+    - cron: '0 13 * * 1'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend Typecheck, Tests & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js 22 LTS
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Verify Version Synchronization
+        run: |
+          PKG_VER=$(node -p "require('./package.json').version")
+          TAURI_VER=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          CARGO_VER=$(grep -E '^version\s*=' src-tauri/Cargo.toml | head -1 | tr -d ' "' | cut -d= -f2)
+          if [ "$PKG_VER" != "$TAURI_VER" ] || [ "$PKG_VER" != "$CARGO_VER" ]; then
+            echo "::error::Version mismatch: package.json=$PKG_VER tauri.conf.json=$TAURI_VER Cargo.toml=$CARGO_VER"
+            exit 1
+          fi
+
+          node <<'NODE'
+          const fs = require("fs");
+          const lock = JSON.parse(fs.readFileSync("package-lock.json", "utf8"));
+          const cargo = fs.readFileSync("src-tauri/Cargo.lock", "utf8");
+          const rustVers = new Map();
+          for (const m of cargo.matchAll(/name = "([^"]+)"\r?\nversion = "([^"]+)"/g)) {
+            if (m[1] === "tauri" || m[1].startsWith("tauri-plugin-")) {
+              rustVers.set(m[1], m[2]);
+            }
+          }
+          const pairs = [
+            ["@tauri-apps/api", "tauri"],
+            ["@tauri-apps/plugin-dialog", "tauri-plugin-dialog"],
+            ["@tauri-apps/plugin-fs", "tauri-plugin-fs"],
+            ["@tauri-apps/plugin-opener", "tauri-plugin-opener"],
+            ["@tauri-apps/plugin-updater", "tauri-plugin-updater"],
+          ];
+          let failed = false;
+          for (const [npmPkg, crate] of pairs) {
+            const npmVer = lock.packages["node_modules/" + npmPkg]?.version;
+            const crateVer = rustVers.get(crate);
+            const mm = (v) => (v ? v.split(".").slice(0, 2).join(".") : "missing");
+            if (!npmVer || !crateVer || mm(npmVer) !== mm(crateVer)) {
+              console.error(`::error::Tauri package version mismatch: ${crate} (${crateVer || "missing"}) vs ${npmPkg} (${npmVer || "missing"})`);
+              failed = true;
+            }
+          }
+          if (failed) process.exit(1);
+          NODE
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript Typecheck
+        run: npm run typecheck
+
+      - name: Calculation Engine & Preset Unit Tests
+        run: npm test
+
+      - name: Production Bundle Build
+        run: npm run build
+
+      - name: Check CSS Vendor Prefix Ordering
+        run: |
+          MISSING=0
+          while IFS= read -r file; do
+            if awk '/^[[:space:]]*backdrop-filter:/ && prev !~ /-webkit-backdrop-filter:/ { found=1 } /^[[:space:]]*backdropFilter:/ && prev !~ /WebkitBackdropFilter:/ { found=1 } { prev=$0 } END { exit !found }' "$file"; then
+              echo "::error::Missing preceding Webkit backdrop-filter prefix in $file"
+              MISSING=$((MISSING + 1))
+            fi
+          done < <(find src -type f \( -name "*.css" -o -name "*.tsx" -o -name "*.ts" \))
+          [ "$MISSING" -eq 0 ]
+
+  rust:
+    name: Rust Check, Clippy & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Rust Cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            libssl-dev
+
+      - name: Cargo Format Check
+        run: cargo fmt --manifest-path src-tauri/Cargo.toml --check
+
+      - name: Cargo Check
+        run: cargo check --manifest-path src-tauri/Cargo.toml
+
+      - name: Cargo Clippy
+        run: cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings
+
+      - name: Cargo Tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml --verbose
+
+  rust-changes:
+    name: Detect Rust Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      rust: ${{ steps.filter.outputs.rust }}
+    steps:
+      - name: Checkout repository
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check for Rust or workflow changes
+        id: filter
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "schedule" ] || [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "rust=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            CHANGED=$(git diff --name-only "origin/${BASE_REF}...HEAD")
+          elif [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ] && git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+            CHANGED=$(git diff --name-only "${BEFORE_SHA}..${HEAD_SHA}")
+          else
+            echo "rust=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if printf '%s\n' "$CHANGED" | grep -Eq '^(src-tauri/|\.github/workflows/)'; then
+            echo "rust=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "rust=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  rust-cross-os:
+    name: Rust Check (${{ matrix.os }})
+    needs: [rust-changes]
+    if: needs.rust-changes.outputs.rust == 'true'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-latest]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust Cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: Cargo Check
+        run: cargo check --manifest-path src-tauri/Cargo.toml

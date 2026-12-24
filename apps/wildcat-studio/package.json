@@ -1,0 +1,42 @@
+{
+  "name": "wildcat-studio",
+  "private": true,
+  "version": "1.2.7",
+  "description": "Wildcat Studio — Desktop cartridge CAD, chamber reamer modeling, and internal volumetrics suite",
+  "homepage": "https://2a.patchcraft.dev/#wildcat-studio",
+  "license": "CPAL-1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "qc": "npm run typecheck && npm test && npm run build",
+    "verify": "bash scripts/verify.sh",
+    "build:macos:signed": "bash scripts/build-macos-signed.sh",
+    "preview": "vite preview",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.8.4",
+    "@tauri-apps/plugin-fs": "^2.7.1",
+    "@tauri-apps/plugin-opener": "^2.7.3",
+    "@tauri-apps/plugin-updater": "^2.14.1",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.1.6",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "terser": "^5.51.4",
+    "typescript": "~7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}
