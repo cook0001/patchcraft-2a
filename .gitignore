@@ -1,0 +1,22 @@
+# OS and editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/*
+!.vscode/extensions.json
+
+# Dependencies and build outputs
+node_modules/
+dist/
+build/
+target/
+*.tsbuildinfo
+
+# Logs and caches
+*.log
+.ruff_cache/
+__pycache__/
+.env
+.env.*
+!.env.example
