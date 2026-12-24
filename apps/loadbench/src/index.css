@@ -1,0 +1,105 @@
+:root {
+  --bg-primary: #111317;
+  --bg-secondary: #16191f;
+  --bg-tertiary: #1c2028;
+  --bg-card: #181c23;
+  --bg-card-hover: #212630;
+  --border-color: #2b313d;
+  --border-focus: #3b82f6;
+
+  --text-primary: #e6edf3;
+  --text-secondary: #9ba3b0;
+  --text-muted: #768091;
+
+  /* Single primary accent; legacy token aliases map here for visual consistency across tool modals */
+  --accent-primary: #3b82f6;
+  --accent-primary-hover: #2563eb;
+  --accent-primary-subtle: rgba(59, 130, 246, 0.14);
+  --accent-primary-border: rgba(59, 130, 246, 0.42);
+
+  --accent-cyan: var(--accent-primary);
+  --accent-blue: var(--accent-primary);
+  --accent-indigo: var(--accent-primary);
+  --accent-gold: #d49a3a;
+  --accent-amber: #d49a3a;
+  --accent-orange: #d49a3a;
+  --accent-green: #22a06b;
+  --accent-red: #dc4c4c;
+
+  --status-safe: #22a06b;
+  --status-safe-bg: rgba(34, 160, 107, 0.12);
+  --status-safe-border: rgba(34, 160, 107, 0.35);
+
+  --status-caution: #d49a3a;
+  --status-caution-bg: rgba(212, 154, 58, 0.12);
+  --status-caution-border: rgba(212, 154, 58, 0.35);
+
+  --status-danger: #dc4c4c;
+  --status-danger-bg: rgba(220, 76, 76, 0.14);
+  --status-danger-border: rgba(220, 76, 76, 0.4);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+input, select, button, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type=number] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--accent-primary);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}

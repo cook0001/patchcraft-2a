@@ -1,0 +1,58 @@
+name: Bug Report
+description: Report a defect or calculation issue in LoadBench
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Report a bug or unexpected calculation in **LoadBench**.
+
+  - type: input
+    id: app_version
+    attributes:
+      label: LoadBench Version
+      description: Found in the bottom status bar or License dialog (e.g. v1.2.0).
+      placeholder: "e.g. v1.2.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - "macOS (Apple Silicon)"
+        - "macOS (Intel x64)"
+        - "Windows 10 / 11 (x64)"
+        - "Linux (.AppImage / .deb)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the Bug
+      description: Clear, concise description of what went wrong.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Select cartridge '6.5 Creedmoor'
+        2. Select projectile '140gr ELD Match' and propellant 'H4350' at 41.5 gr
+        3. Open Downrange Trajectory or observe chart telemetry
+        4. Note unexpected output or error
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What you expected to happen instead.
+    validations:
+      required: true

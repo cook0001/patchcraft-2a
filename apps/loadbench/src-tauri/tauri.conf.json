@@ -1,0 +1,79 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "LoadBench",
+  "version": "1.2.4",
+  "identifier": "com.loadbench.studio",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1430",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "LoadBench — Interior Ballistics Workbench",
+        "width": 1440,
+        "height": 920,
+        "minWidth": 1100,
+        "minHeight": 720,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://github.com https://api.github.com https://objects.githubusercontent.com https://release-assets.githubusercontent.com; object-src 'none'; base-uri 'self'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "createUpdaterArtifacts": true,
+    "macOS": {
+      "hardenedRuntime": true,
+      "minimumSystemVersion": "10.13"
+    },
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "fileAssociations": [
+      {
+        "ext": ["loadbench", "ldb"],
+        "name": "LoadBench Recipe",
+        "mimeType": "application/vnd.loadbench.recipe+json",
+        "role": "Editor",
+        "rank": "Owner",
+        "exportedType": {
+          "identifier": "com.loadbench.recipe",
+          "conformsTo": ["public.data", "public.json"]
+        }
+      },
+      {
+        "ext": ["wildcat", "wcs"],
+        "name": "Wildcat Studio Cartridge Specification",
+        "mimeType": "application/vnd.wildcatstudio.cartridge+json",
+        "role": "Viewer",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["vol"],
+        "name": "Volumetric Cartridge Data",
+        "mimeType": "text/plain",
+        "role": "Viewer",
+        "rank": "Alternate"
+      }
+    ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEJGODY4OTA3MDk1M0UwMkMKUldRczRGTUpCNG1Hdi9Ram4yVTZNdy9jVmlnOWN2WENKK3I2US9VWUtoQXlyS2NyWFM5TE5tYUwK",
+      "endpoints": [
+        "https://updates.patchcraft.dev/loadbench/latest.json",
+        "https://github.com/cook0001/loadbench-source/releases/latest/download/latest.json"
+      ]
+    }
+  }
+}
