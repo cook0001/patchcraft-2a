@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "LoadBench — Interior Ballistics Workbench",
+        "title": "LoadBench \u2014 Interior Ballistics Workbench",
         "width": 1440,
         "height": 920,
         "minWidth": 1100,
@@ -41,25 +41,36 @@
     ],
     "fileAssociations": [
       {
-        "ext": ["loadbench", "ldb"],
+        "ext": [
+          "loadbench",
+          "ldb"
+        ],
         "name": "LoadBench Recipe",
         "mimeType": "application/vnd.loadbench.recipe+json",
         "role": "Editor",
         "rank": "Owner",
         "exportedType": {
           "identifier": "com.loadbench.recipe",
-          "conformsTo": ["public.data", "public.json"]
+          "conformsTo": [
+            "public.data",
+            "public.json"
+          ]
         }
       },
       {
-        "ext": ["wildcat", "wcs"],
+        "ext": [
+          "wildcat",
+          "wcs"
+        ],
         "name": "Wildcat Studio Cartridge Specification",
         "mimeType": "application/vnd.wildcatstudio.cartridge+json",
         "role": "Viewer",
         "rank": "Alternate"
       },
       {
-        "ext": ["vol"],
+        "ext": [
+          "vol"
+        ],
         "name": "Volumetric Cartridge Data",
         "mimeType": "text/plain",
         "role": "Viewer",
@@ -71,8 +82,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEJGODY4OTA3MDk1M0UwMkMKUldRczRGTUpCNG1Hdi9Ram4yVTZNdy9jVmlnOWN2WENKK3I2US9VWUtoQXlyS2NyWFM5TE5tYUwK",
       "endpoints": [
-        "https://updates.patchcraft.dev/loadbench/latest.json",
-        "https://github.com/cook0001/loadbench-source/releases/latest/download/latest.json"
+        "https://updates.patchcraft.dev/loadbench/latest.json"
       ]
     }
   }

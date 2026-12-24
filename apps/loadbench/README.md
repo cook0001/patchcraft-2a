@@ -41,14 +41,14 @@ npm run verify
 
 ## Release Verification
 
-Signed installers for macOS, Windows, and Linux are published on [GitHub Releases](https://github.com/cook0001/loadbench-source/releases) alongside `SHA256SUMS.txt` and detached signatures. See [SECURITY.md](SECURITY.md) for checksum, Developer ID, GPG, and Minisign verification commands.
+Signed installers for macOS, Windows, and Linux are published on [GitHub Releases](https://github.com/cook0001/patchcraft-2a/releases) alongside `SHA256SUMS.txt` and detached signatures. See [SECURITY.md](SECURITY.md) for checksum, Developer ID, GPG, and Minisign verification commands.
 
 ## Related Projects
 
 - [PatchCraft 2A & Ballistics Suite](https://2a.patchcraft.dev/) — Documentation and release index for ArmoryVault, LoadBench, and Wildcat Studio.
-- [LoadBench Releases & Issue Tracker](https://github.com/cook0001/loadbench-source)
-- [Wildcat Studio](https://2a.patchcraft.dev/#wildcat-studio) ([GitHub](https://github.com/cook0001/wildcat-studio)) — 2D/3D cartridge geometry, reamer modeling, and case capacity calculation.
-- [ArmoryVault](https://2a.patchcraft.dev/#armoryvault) ([GitHub](https://github.com/cook0001/armoryvault-source)) — Local-first encrypted firearm, ammunition, and compliance vault.
+- [LoadBench Releases & Issue Tracker](https://github.com/cook0001/patchcraft-2a)
+- [Wildcat Studio](https://2a.patchcraft.dev/#wildcat-studio) ([GitHub](https://github.com/cook0001/patchcraft-2a)) — 2D/3D cartridge geometry, reamer modeling, and case capacity calculation.
+- [ArmoryVault](https://2a.patchcraft.dev/#armoryvault) ([GitHub](https://github.com/cook0001/patchcraft-2a)) — Local-first encrypted firearm, ammunition, and compliance vault.
 
 ## Safety Notice
 
@@ -62,7 +62,7 @@ Support development via [GitHub Sponsors](https://github.com/sponsors/cook0001) 
 
 LoadBench is dual-licensed:
 
-- **Open Source (CPAL-1.0):** Licensed under the [Common Public Attribution License Version 1.0 (CPAL-1.0)](LICENSE). Distributions and External Deployments (including network services) of Covered Code or Modifications must make corresponding Source Code available under CPAL-1.0, preserve Exhibit A notices, and display Exhibit B attribution (`Powered by LoadBench (PatchCraft)`, `Copyright (c) 2026 Daniel Cook (cook0001). All Rights Reserved.`, `https://github.com/cook0001/loadbench-source`).
+- **Open Source (CPAL-1.0):** Licensed under the [Common Public Attribution License Version 1.0 (CPAL-1.0)](LICENSE). Distributions and External Deployments (including network services) of Covered Code or Modifications must make corresponding Source Code available under CPAL-1.0, preserve Exhibit A notices, and display Exhibit B attribution (`Powered by LoadBench (PatchCraft)`, `Copyright (c) 2026 Daniel Cook (cook0001). All Rights Reserved.`, `https://github.com/cook0001/patchcraft-2a`).
 - **Commercial License:** Closed-source forks, white-labeling, OEM bundling, and attribution waivers are available under a Commercial License from Daniel Cook (d/b/a PatchCraft). See [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md) and [patchcraft.dev/licensing/](https://patchcraft.dev/licensing/).
 
 See [NOTICE](NOTICE) (including 17 U.S.C. § 1202 Copyright Management Information notice), [TRADEMARKS.md](TRADEMARKS.md), and [docs/DISCLAIMER.md](docs/DISCLAIMER.md) for trademark boundaries and domain-specific safety/operational disclaimers.

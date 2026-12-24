@@ -11,7 +11,7 @@
 
 Please report security issues, file-parsing bugs, or numerical safety defects privately rather than in public issues:
 
-1. Open the repository **Security** tab at `https://github.com/cook0001/loadbench-source/security/advisories/new`.
+1. Open the repository **Security** tab at `https://github.com/cook0001/patchcraft-2a/security/advisories/new`.
 2. Include the affected version, OS/architecture, minimal reproduction steps or sample input file, and expected vs. observed behavior.
 
 Target response windows: acknowledgment within 48 hours, triage within 5 business days, and a coordinated release via GitHub Releases once fixed.
@@ -19,7 +19,7 @@ Target response windows: acknowledgment within 48 hours, triage within 5 busines
 ## Security and Privacy Architecture
 
 - Local-first execution: all ballistics calculations, custom catalogs, preferences, and saved recipes stay strictly on the local machine. LoadBench sends no telemetry, analytics, or user load data over the network, and bundles no third-party web fonts or remote scripts.
-- Optional signed updates: desktop builds check `https://github.com/cook0001/loadbench-source/releases/latest/download/latest.json` using Minisign signature verification (`tauri-plugin-updater`). Updates are never forced; installation and restart occur only when initiated by the user.
+- Optional signed updates: desktop builds check `https://github.com/cook0001/patchcraft-2a/releases/download/latest.json` using Minisign signature verification (`tauri-plugin-updater`). Updates are never forced; installation and restart occur only when initiated by the user.
 - Release signing and verification:
   - macOS universal `.app` bundles and `.dmg` installers are signed with an Apple Developer ID Application certificate under Hardened Runtime, and notarized/stapled when Apple notarization credentials are configured.
   - Linux release builds embed a GPG signature inside `.AppImage` and `.rpm` packages, publish detached ASCII-armored GPG signatures (`.asc`) for `.AppImage`, `.deb`, and `.rpm` artifacts, publish `loadbench-signing-key.asc`, and publish a GPG-signed `SHA256SUMS.txt` manifest (`SHA256SUMS.txt.asc`).

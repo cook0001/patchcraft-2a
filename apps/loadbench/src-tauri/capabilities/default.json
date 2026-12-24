@@ -2,7 +2,9 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Least-privilege desktop capabilities for LoadBench",
-  "windows": ["main"],
+  "windows": [
+    "main"
+  ],
   "permissions": [
     "core:default",
     "updater:default",
@@ -10,14 +12,18 @@
     {
       "identifier": "opener:allow-open-url",
       "allow": [
-        { "url": "https://2a.patchcraft.dev" },
-        { "url": "https://2a.patchcraft.dev/**" },
-        { "url": "https://github.com/cook0001/loadbench-source" },
-        { "url": "https://github.com/cook0001/loadbench-source/**" },
-        { "url": "https://github.com/cook0001/wildcat-studio" },
-        { "url": "https://github.com/cook0001/wildcat-studio/**" },
-        { "url": "https://github.com/cook0001/armoryvault-source" },
-        { "url": "https://github.com/cook0001/armoryvault-source/**" }
+        {
+          "url": "https://2a.patchcraft.dev"
+        },
+        {
+          "url": "https://2a.patchcraft.dev/**"
+        },
+        {
+          "url": "https://github.com/cook0001/patchcraft-2a"
+        },
+        {
+          "url": "https://github.com/cook0001/patchcraft-2a/**"
+        }
       ]
     }
   ]

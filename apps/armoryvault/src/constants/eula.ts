@@ -41,7 +41,7 @@ export const LICENSE_SECTIONS: LicenseSection[] = [
   {
     title: 'Commercial Dual-Licensing & Attribution Notice',
     content:
-      'ArmoryVault is available under CPAL-1.0 (requiring source disclosure for modifications and External Deployments plus Exhibit B attribution: "Powered by ArmoryVault (PatchCraft)" and https://github.com/cook0001/armoryvault-source) or under a Commercial License from Daniel Cook (d/b/a PatchCraft) at https://patchcraft.dev/licensing/ (support@patchcraft.dev). Copyright notices, SPDX headers, and CPAL-1.0 Exhibit A/B notices constitute Copyright Management Information protected under 17 U.S.C. § 1202.',
+      'ArmoryVault is available under CPAL-1.0 (requiring source disclosure for modifications and External Deployments plus Exhibit B attribution: "Powered by ArmoryVault (PatchCraft)" and https://github.com/cook0001/patchcraft-2a) or under a Commercial License from Daniel Cook (d/b/a PatchCraft) at https://patchcraft.dev/licensing/ (support@patchcraft.dev). Copyright notices, SPDX headers, and CPAL-1.0 Exhibit A/B notices constitute Copyright Management Information protected under 17 U.S.C. § 1202.',
   },
   {
     title: 'Firearms, Reloading & Legal Compliance Notice',

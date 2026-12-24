@@ -41,7 +41,7 @@ interface LicenseModalProps {
 
 type TabKey = 'license' | 'physics' | 'safety' | 'opensource';
 
-const REPO_URL = 'https://github.com/cook0001/loadbench-source';
+const REPO_URL = 'https://github.com/cook0001/patchcraft-2a';
 
 export const LicenseModal: React.FC<LicenseModalProps> = ({
   isOpen,
@@ -139,7 +139,7 @@ export const LicenseModal: React.FC<LicenseModalProps> = ({
               <div className="license-callout accent">
                 <FileText size={16} className="accent-icon shrink-0" />
                 <div>
-                  <strong>CPAL-1.0 / Commercial Dual-License:</strong> LoadBench is dual-licensed under the Common Public Attribution License Version 1.0 (CPAL-1.0) and commercial licenses from Daniel Cook (d/b/a PatchCraft) at <code>patchcraft.dev/licensing/</code>. Source code and releases are published at <code>github.com/cook0001/loadbench-source</code>. Powered by LoadBench (PatchCraft).
+                  <strong>CPAL-1.0 / Commercial Dual-License:</strong> LoadBench is dual-licensed under the Common Public Attribution License Version 1.0 (CPAL-1.0) and commercial licenses from Daniel Cook (d/b/a PatchCraft) at <code>patchcraft.dev/licensing/</code>. Source code and releases are published at <code>github.com/cook0001/patchcraft-2a</code>. Powered by LoadBench (PatchCraft).
                 </div>
               </div>
               <pre className="license-raw-block">{licenseTextRaw}</pre>

@@ -29,7 +29,7 @@
         <a href="guide.html">User Guide</a>
         <a href="cartridges.html">396 Cartridges</a>
         <a href="security.html" class="active">Security &amp; Checksums</a>
-        <a href="https://github.com/cook0001/wildcat-studio" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/cook0001/patchcraft-2a" target="_blank" rel="noopener">GitHub</a>
         <a href="./#download" class="nav-cta">Download</a>
       </div>
     </nav>
@@ -47,7 +47,7 @@
           <h2 id="checksumReleaseTag">Official SHA-256 Checksums (Latest Release)</h2>
           <p>Fetched directly from GitHub Releases <code>SHA256SUMS.txt</code>.</p>
         </div>
-        <a href="https://github.com/cook0001/wildcat-studio/releases/latest/download/SHA256SUMS.txt" class="btn-secondary" id="downloadShaSums">Download SHA256SUMS.txt</a>
+        <a href="https://github.com/cook0001/patchcraft-2a/releases/download/SHA256SUMS.txt" class="btn-secondary" id="downloadShaSums">Download SHA256SUMS.txt</a>
       </div>
 
       <div class="table-wrap">
@@ -75,7 +75,7 @@ spctl --assess --type execute --verbose "/Applications/Wildcat Studio.app"</pre>
       <div class="code-block">
         <span class="label">Linux GPG Signature &amp; RPM Verification</span>
         <pre># Import release signing key
-curl -fsSLO https://github.com/cook0001/wildcat-studio/releases/latest/download/wildcat-studio-signing-key.asc
+curl -fsSLO https://github.com/cook0001/patchcraft-2a/releases/download/wildcat-studio-signing-key.asc
 gpg --import wildcat-studio-signing-key.asc
 
 # Verify checksum manifest and detached package signature
@@ -101,11 +101,11 @@ certutil -hashfile .\Wildcat.Studio_*_x64-setup.exe SHA256</pre>
           <h2>Signed Updates &amp; Vulnerability Disclosure</h2>
           <p>Report potential security issues privately via GitHub Security Advisories.</p>
         </div>
-        <a href="https://github.com/cook0001/wildcat-studio/security/advisories/new" class="btn-primary" target="_blank" rel="noopener">Report Vulnerability</a>
+        <a href="https://github.com/cook0001/patchcraft-2a/security/advisories/new" class="btn-primary" target="_blank" rel="noopener">Report Vulnerability</a>
       </div>
 
       <p style="color:var(--text-muted);margin-top:0;">
-        In-app updates check <code>https://github.com/cook0001/wildcat-studio/releases/latest/download/latest.json</code> and verify installer payloads against the bundled Minisign public key (<code>BF8689070953E02C</code>) before installation. Release artifacts are also signed with Apple Developer ID on macOS and OpenPGP/GPG (detached <code>.asc</code> + RPM headers) on Linux.
+        In-app updates check <code>https://github.com/cook0001/patchcraft-2a/releases/download/latest.json</code> and verify installer payloads against the bundled Minisign public key (<code>BF8689070953E02C</code>) before installation. Release artifacts are also signed with Apple Developer ID on macOS and OpenPGP/GPG (detached <code>.asc</code> + RPM headers) on Linux.
       </p>
 
       <div class="table-wrap" style="margin-top:16px;">

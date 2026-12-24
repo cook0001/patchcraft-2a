@@ -5,7 +5,7 @@ description = "ArmoryVault offline firearm, ammunition, and compliance vault"
 authors = ["cook0001"]
 license = "CPAL-1.0"
 homepage = "https://2a.patchcraft.dev/#armoryvault"
-repository = "https://github.com/cook0001/armoryvault-source"
+repository = "https://github.com/cook0001/patchcraft-2a"
 edition = "2021"
 
 [lib]

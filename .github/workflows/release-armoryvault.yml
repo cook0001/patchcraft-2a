@@ -1,4 +1,4 @@
-name: Build Windows & Linux Installers (Tauri v2)
+name: Release ArmoryVault
 
 on:
   # Automatic push/tag triggers disabled; run manually via workflow_dispatch
@@ -15,7 +15,7 @@ on:
         default: false
         required: false
       tag_name:
-        description: 'Release Tag Name (e.g. v4.0.0)'
+        description: 'Release Tag Name (e.g. armoryvault-v4.0.7)'
         type: string
         default: ''
         required: false
@@ -30,13 +30,17 @@ permissions: {}
 env:
   CARGO_TERM_COLOR: always
 
+defaults:
+  run:
+    working-directory: apps/armoryvault
+
 jobs:
   create-release:
     name: Initialize Release Draft
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.create_release == 'true'
+    if: startsWith(github.ref, 'refs/tags/armoryvault-v') || github.event.inputs.create_release == 'true'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -98,6 +102,7 @@ jobs:
         with:
           node-version: 22
           cache: 'npm'
+          cache-dependency-path: apps/armoryvault/package-lock.json
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -107,7 +112,7 @@ jobs:
       - name: Rust Cache
         uses: swatinem/rust-cache@v2
         with:
-          workspaces: './src-tauri -> target'
+          workspaces: './apps/armoryvault/src-tauri -> target'
 
       - name: Install Linux dependencies
         if: matrix.platform == 'ubuntu-22.04'
@@ -132,7 +137,7 @@ jobs:
           TAG=""
           if [ -n "$INPUT_TAG" ]; then
             TAG="$INPUT_TAG"
-          elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+          elif [[ "$GITHUB_REF" == refs/tags/armoryvault-v* ]]; then
             TAG="$GITHUB_REF_NAME"
           fi
           echo "Resolved release tag: '$TAG'"
@@ -145,6 +150,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         with:
+          projectPath: apps/armoryvault
           args: ${{ matrix.args }}
           tagName: ${{ steps.resolve-tag.outputs.tag }}
           releaseName: 'ArmoryVault __VERSION__'
@@ -157,16 +163,16 @@ jobs:
         with:
           name: ${{ matrix.artifact_name }}
           path: |
-            src-tauri/target/${{ matrix.target }}/release/bundle/nsis/*.exe
-            src-tauri/target/${{ matrix.target }}/release/bundle/msi/*.msi
-            src-tauri/target/${{ matrix.target }}/release/bundle/deb/*.deb
-            src-tauri/target/${{ matrix.target }}/release/bundle/rpm/*.rpm
-            src-tauri/target/${{ matrix.target }}/release/bundle/appimage/*.AppImage
-            src-tauri/target/release/bundle/nsis/*.exe
-            src-tauri/target/release/bundle/msi/*.msi
-            src-tauri/target/release/bundle/deb/*.deb
-            src-tauri/target/release/bundle/rpm/*.rpm
-            src-tauri/target/release/bundle/appimage/*.AppImage
+            apps/armoryvault/src-tauri/target/${{ matrix.target }}/release/bundle/nsis/*.exe
+            apps/armoryvault/src-tauri/target/${{ matrix.target }}/release/bundle/msi/*.msi
+            apps/armoryvault/src-tauri/target/${{ matrix.target }}/release/bundle/deb/*.deb
+            apps/armoryvault/src-tauri/target/${{ matrix.target }}/release/bundle/rpm/*.rpm
+            apps/armoryvault/src-tauri/target/${{ matrix.target }}/release/bundle/appimage/*.AppImage
+            apps/armoryvault/src-tauri/target/release/bundle/nsis/*.exe
+            apps/armoryvault/src-tauri/target/release/bundle/msi/*.msi
+            apps/armoryvault/src-tauri/target/release/bundle/deb/*.deb
+            apps/armoryvault/src-tauri/target/release/bundle/rpm/*.rpm
+            apps/armoryvault/src-tauri/target/release/bundle/appimage/*.AppImage
           if-no-files-found: warn
 
   finalize-release:
@@ -175,7 +181,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    if: ${{ always() && (startsWith(github.ref, 'refs/tags/v') || github.event.inputs.create_release == 'true') && !contains(needs.build-tauri.result, 'failure') && !contains(needs.build-tauri.result, 'cancelled') }}
+    if: ${{ always() && (startsWith(github.ref, 'refs/tags/armoryvault-v') || github.event.inputs.create_release == 'true') && !contains(needs.build-tauri.result, 'failure') && !contains(needs.build-tauri.result, 'cancelled') }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -185,6 +191,7 @@ jobs:
         with:
           node-version: 22
           cache: 'npm'
+          cache-dependency-path: apps/armoryvault/package-lock.json
 
       - name: Install npm dependencies
         run: npm ci
@@ -203,7 +210,7 @@ jobs:
           if [ -z "$TAG_NAME" ]; then
             TAG_NAME="$GITHUB_REF_NAME"
           fi
-          VER="${TAG_NAME#v}"
+          VER="${TAG_NAME#armoryvault-v}"
 
           mkdir -p release-assets
           gh release download "$TAG_NAME" --repo "${{ github.repository }}" --dir release-assets
@@ -248,7 +255,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: SHA256SUMS
-          path: SHA256SUMS.txt
+          path: apps/armoryvault/SHA256SUMS.txt
           if-no-files-found: warn
 
       - name: Undraft & Publish Release
@@ -263,14 +270,12 @@ jobs:
           fi
           echo "Publishing release $TAG_NAME..."
           IS_PRERELEASE="false"
-          IS_LATEST="true"
           if [[ "$TAG_NAME" == *"-beta"* ]]; then
             IS_PRERELEASE="true"
-            IS_LATEST="false"
           fi
           gh release edit "$TAG_NAME" \
             --repo "$GITHUB_REPOSITORY" \
             --title "ArmoryVault $TAG_NAME" \
             --draft=false \
             --prerelease="$IS_PRERELEASE" \
-            --latest="$IS_LATEST"
+            --latest=false

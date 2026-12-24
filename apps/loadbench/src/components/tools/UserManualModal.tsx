@@ -48,7 +48,7 @@ interface ManualSection {
 }
 
 const SITE_URL = 'https://2a.patchcraft.dev/#loadbench';
-const REPO_URL = 'https://github.com/cook0001/loadbench-source';
+const REPO_URL = 'https://github.com/cook0001/patchcraft-2a';
 const WILDCAT_URL = 'https://2a.patchcraft.dev/#wildcat-studio';
 const ARMORYVAULT_URL = 'https://2a.patchcraft.dev/#armoryvault';
 

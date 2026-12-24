@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security Vulnerability Report
+    url: https://github.com/cook0001/patchcraft-2a/security/advisories/new
+    about: Privately report security vulnerabilities in ArmoryVault, LoadBench, or Wildcat Studio.
+  - name: PatchCraft 2A Website & Downloads
+    url: https://2a.patchcraft.dev/
+    about: Documentation, checksum verification instructions, and signed downloads.

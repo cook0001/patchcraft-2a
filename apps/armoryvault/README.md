@@ -55,7 +55,7 @@ sudo apt-get update && sudo apt-get install -y \
 ### Build and Run
 
 ```bash
-git clone https://github.com/cook0001/armoryvault-source.git
+git clone https://github.com/cook0001/patchcraft-2a.git
 cd armoryvault-source
 npm install
 npm run tauri:dev
@@ -90,8 +90,8 @@ Each release includes a `SHA256SUMS.txt` checksum manifest.
 ## Related Projects
 
 - [PatchCraft 2A & Ballistics Suite](https://2a.patchcraft.dev/) — Documentation and release index for ArmoryVault, LoadBench, and Wildcat Studio.
-- [LoadBench](https://2a.patchcraft.dev/#loadbench) ([GitHub](https://github.com/cook0001/loadbench-source)) — Desktop RK4 interior ballistics simulator and reloading workbench.
-- [Wildcat Studio](https://2a.patchcraft.dev/#wildcat-studio) ([GitHub](https://github.com/cook0001/wildcat-studio)) — Desktop cartridge CAD, chamber reamer modeling, and volumetric analysis suite.
+- [LoadBench](https://2a.patchcraft.dev/#loadbench) ([GitHub](https://github.com/cook0001/patchcraft-2a)) — Desktop RK4 interior ballistics simulator and reloading workbench.
+- [Wildcat Studio](https://2a.patchcraft.dev/#wildcat-studio) ([GitHub](https://github.com/cook0001/patchcraft-2a)) — Desktop cartridge CAD, chamber reamer modeling, and volumetric analysis suite.
 
 ## Safety and Compliance Notice
 
@@ -105,7 +105,7 @@ ArmoryVault is free and open source; you can support development on [GitHub Spon
 
 ArmoryVault is dual-licensed:
 
-- **Open Source (CPAL-1.0):** Licensed under the [Common Public Attribution License Version 1.0 (CPAL-1.0)](LICENSE). Distributions and External Deployments (including network services) of Covered Code or Modifications must make corresponding Source Code available under CPAL-1.0, preserve Exhibit A notices, and display Exhibit B attribution (`Powered by ArmoryVault (PatchCraft)`, `Copyright (c) 2026 Daniel Cook (cook0001). All Rights Reserved.`, `https://github.com/cook0001/armoryvault-source`).
+- **Open Source (CPAL-1.0):** Licensed under the [Common Public Attribution License Version 1.0 (CPAL-1.0)](LICENSE). Distributions and External Deployments (including network services) of Covered Code or Modifications must make corresponding Source Code available under CPAL-1.0, preserve Exhibit A notices, and display Exhibit B attribution (`Powered by ArmoryVault (PatchCraft)`, `Copyright (c) 2026 Daniel Cook (cook0001). All Rights Reserved.`, `https://github.com/cook0001/patchcraft-2a`).
 - **Commercial License:** Closed-source forks, white-labeling, OEM bundling, and attribution waivers are available under a Commercial License from Daniel Cook (d/b/a PatchCraft). See [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md) and [patchcraft.dev/licensing/](https://patchcraft.dev/licensing/).
 
 See [NOTICE](NOTICE) (including 17 U.S.C. § 1202 Copyright Management Information notice), [TRADEMARKS.md](TRADEMARKS.md), and [docs/DISCLAIMER.md](docs/DISCLAIMER.md) for trademark boundaries and domain-specific safety/operational disclaimers.

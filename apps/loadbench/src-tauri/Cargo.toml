@@ -5,7 +5,7 @@ description = "Desktop interior ballistics simulation and load analysis workbenc
 authors = ["Daniel Cook"]
 license = "CPAL-1.0"
 homepage = "https://2a.patchcraft.dev/#loadbench"
-repository = "https://github.com/cook0001/loadbench-source"
+repository = "https://github.com/cook0001/patchcraft-2a"
 edition = "2021"
 
 [lib]

@@ -12,7 +12,7 @@ Contributions are welcome under the [CPAL-1.0 License](LICENSE) (with commercial
 ## Development Setup
 
 ```bash
-git clone https://github.com/cook0001/armoryvault-source.git
+git clone https://github.com/cook0001/patchcraft-2a.git
 cd armoryvault-source
 npm install
 npm run tauri:dev

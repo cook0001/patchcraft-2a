@@ -1,13 +1,13 @@
-name: Release
+name: Release LoadBench
 
 on:
   push:
     tags:
-      - 'v*'
+      - 'loadbench-v*'
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Release Tag Name (e.g. v1.2.0)'
+        description: 'Release Tag Name (e.g. loadbench-v1.2.4)'
         required: false
         type: string
       finalize_only:
@@ -22,6 +22,10 @@ permissions:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: apps/loadbench
 
 jobs:
   pre-release-qc:
@@ -38,6 +42,7 @@ jobs:
         with:
           node-version: 22
           cache: 'npm'
+          cache-dependency-path: apps/loadbench/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -60,7 +65,7 @@ jobs:
         # zizmor: ignore[cache-poisoning] maintainer-only tag/dispatch release workflow; fork PRs cannot write main/tag caches
         uses: swatinem/rust-cache@v2
         with:
-          workspaces: './src-tauri -> target'
+          workspaces: './apps/loadbench/src-tauri -> target'
 
       - name: Install Linux build dependencies
         run: |
@@ -115,6 +120,7 @@ jobs:
         with:
           node-version: 22
           cache: 'npm'
+          cache-dependency-path: apps/loadbench/package-lock.json
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
@@ -125,7 +131,7 @@ jobs:
         # zizmor: ignore[cache-poisoning] maintainer-only tag/dispatch release workflow; fork PRs cannot write main/tag caches
         uses: swatinem/rust-cache@v2
         with:
-          workspaces: './src-tauri -> target'
+          workspaces: './apps/loadbench/src-tauri -> target'
 
       - name: Install Linux build dependencies
         if: matrix.platform == 'ubuntu-22.04'
@@ -188,7 +194,7 @@ jobs:
             mkdir -p "$KEY_DIR"
             chmod 700 "$KEY_DIR"
             KEY_PATH="$KEY_DIR/AuthKey_${RAW_APPLE_API_KEY}.p8"
-            if printf '%s' "$RAW_APPLE_API_KEY_P8" | grep -q "BEGIN PRIVATE KEY"; then
+            if grep -q "BEGIN PRIVATE KEY" <<< "$RAW_APPLE_API_KEY_P8"; then
               printf '%s\n' "$RAW_APPLE_API_KEY_P8" > "$KEY_PATH"
             else
               printf '%s' "$RAW_APPLE_API_KEY_P8" | tr -d '\r\n' | base64 --decode > "$KEY_PATH"
@@ -255,7 +261,7 @@ jobs:
             IMPORT_ARGS=(--batch --pinentry-mode loopback --passphrase-file "$PASS_FILE" --import)
           fi
 
-          if printf '%s' "$GPG_KEY" | grep -q "BEGIN PGP PRIVATE KEY BLOCK"; then
+          if grep -q "BEGIN PGP PRIVATE KEY BLOCK" <<< "$GPG_KEY"; then
             printf '%s\n' "$GPG_KEY" | gpg "${IMPORT_ARGS[@]}"
           else
             printf '%s' "$GPG_KEY" | tr -d '\r\n' | base64 --decode | gpg "${IMPORT_ARGS[@]}"
@@ -298,6 +304,7 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
+          projectPath: apps/loadbench
           tagName: ${{ inputs.release_tag || github.ref_name }}
           releaseName: 'LoadBench ${{ inputs.release_tag || github.ref_name }}'
           releaseBody: 'Standalone installers for macOS (Universal, code-signed), Windows (x64), and Linux (GPG signed).'
@@ -345,7 +352,7 @@ jobs:
 
           for img in "${APPIMAGES[@]}"; do
             SIG_OUT="$("$img" --appimage-signature)"
-            if ! printf '%s\n' "$SIG_OUT" | grep -q "BEGIN PGP SIGNATURE"; then
+            if ! grep -q "BEGIN PGP SIGNATURE" <<< "$SIG_OUT"; then
               echo "::error::AppImage $(basename "$img") is missing an embedded GPG signature."
               exit 1
             fi
@@ -379,6 +386,7 @@ jobs:
         with:
           node-version: 22
           cache: 'npm'
+          cache-dependency-path: apps/loadbench/package-lock.json
 
       - name: Install npm dependencies
         run: npm ci
@@ -435,7 +443,7 @@ jobs:
             IMPORT_ARGS=(--batch --pinentry-mode loopback --passphrase-file "$PASS_FILE" --import)
           fi
 
-          if printf '%s' "$GPG_KEY" | grep -q "BEGIN PGP PRIVATE KEY BLOCK"; then
+          if grep -q "BEGIN PGP PRIVATE KEY BLOCK" <<< "$GPG_KEY"; then
             printf '%s\n' "$GPG_KEY" | gpg "${IMPORT_ARGS[@]}"
           else
             printf '%s' "$GPG_KEY" | tr -d '\r\n' | base64 --decode | gpg "${IMPORT_ARGS[@]}"
@@ -471,7 +479,7 @@ jobs:
             mkdir -p "$RUNNER_TEMP/rpmdb"
             rpm --dbpath "$RUNNER_TEMP/rpmdb" --import loadbench-signing-key.asc
             for rpm_file in "${RPM_FILES[@]}"; do
-              if rpm --dbpath "$RUNNER_TEMP/rpmdb" --checksig "$rpm_file" 2>/dev/null | grep -q "digests signatures OK"; then
+              if grep -q "digests signatures OK" < <(rpm --dbpath "$RUNNER_TEMP/rpmdb" --checksig "$rpm_file" 2>/dev/null); then
                 echo "RPM header already validly GPG-signed: $rpm_file"
               else
                 rpmsign --addsign \
@@ -480,7 +488,9 @@ jobs:
                   --define "_gpg_name $KEY_ID" \
                   --define "_gpg_digest_algo sha256" \
                   "$rpm_file"
-                rpm --dbpath "$RUNNER_TEMP/rpmdb" --checksig "$rpm_file" | tee /dev/stderr | grep -q "digests signatures OK"
+                RPM_SIG_OUT="$(rpm --dbpath "$RUNNER_TEMP/rpmdb" --checksig "$rpm_file")"
+                printf '%s\n' "$RPM_SIG_OUT" >&2
+                grep -q "digests signatures OK" <<< "$RPM_SIG_OUT"
                 gh release upload "$TAG_NAME" "$rpm_file" --clobber
               fi
 

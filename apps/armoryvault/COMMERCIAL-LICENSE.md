@@ -10,7 +10,7 @@ You may use, study, modify, and distribute ArmoryVault free of charge under the 
 
 - Making the complete Source Code of any Modifications or External Deployments (including hosted or network services) available under CPAL-1.0 (Sections 3.1, 3.2, and 15).
 - Preserving all Exhibit A source notices, copyright headers, and dated change records (Sections 3.3 and 3.5).
-- Displaying the Original Developer's Attribution Information in Exhibit B (`Powered by ArmoryVault (PatchCraft)`, `Copyright (c) 2026 Daniel Cook (cook0001). All Rights Reserved.`, and `https://github.com/cook0001/armoryvault-source`) prominently on launch/UI, including in Larger Works (Section 14 and Exhibit B).
+- Displaying the Original Developer's Attribution Information in Exhibit B (`Powered by ArmoryVault (PatchCraft)`, `Copyright (c) 2026 Daniel Cook (cook0001). All Rights Reserved.`, and `https://github.com/cook0001/patchcraft-2a`) prominently on launch/UI, including in Larger Works (Section 14 and Exhibit B).
 
 ## 2. Commercial License Option
 

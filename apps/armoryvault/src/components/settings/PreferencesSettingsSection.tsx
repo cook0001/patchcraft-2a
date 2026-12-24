@@ -117,7 +117,7 @@ export const PreferencesSettingsSection: React.FC<PreferencesSettingsSectionProp
             className="btn-secondary settings-btn-inner"
             onClick={() => {
               if (window.api && window.api.openUrl) {
-                window.api.openUrl('https://github.com/cook0001/armoryvault-source/releases/latest');
+                window.api.openUrl('https://github.com/cook0001/patchcraft-2a/releases');
               }
             }}
           >

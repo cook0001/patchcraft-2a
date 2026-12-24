@@ -30,7 +30,7 @@ Release binaries are compiled in GitHub Actions with `opt-level = 3`, `lto = tru
 
 ## Cryptographic Verification
 
-Download `SHA256SUMS.txt` (and on Linux, `SHA256SUMS.txt.asc` and `wildcat-studio-signing-key.asc`) from the [GitHub Releases](https://github.com/cook0001/wildcat-studio/releases) page.
+Download `SHA256SUMS.txt` (and on Linux, `SHA256SUMS.txt.asc` and `wildcat-studio-signing-key.asc`) from the [GitHub Releases](https://github.com/cook0001/patchcraft-2a/releases) page.
 
 ### macOS
 

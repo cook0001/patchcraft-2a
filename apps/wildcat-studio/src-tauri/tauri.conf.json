@@ -42,32 +42,45 @@
     ],
     "fileAssociations": [
       {
-        "ext": ["wildcat", "wcs"],
+        "ext": [
+          "wildcat",
+          "wcs"
+        ],
         "name": "Wildcat Studio Cartridge Specification",
         "mimeType": "application/vnd.wildcatstudio.cartridge+json",
         "role": "Editor",
         "rank": "Owner",
         "exportedType": {
           "identifier": "com.wildcatstudio.cartridge",
-          "conformsTo": ["public.data", "public.json"]
+          "conformsTo": [
+            "public.data",
+            "public.json"
+          ]
         }
       },
       {
-        "ext": ["vol"],
+        "ext": [
+          "vol"
+        ],
         "name": "QuickLOAD Volumetric Cartridge Data",
         "mimeType": "text/plain",
         "role": "Viewer",
         "rank": "Alternate"
       },
       {
-        "ext": ["loadbench", "ldb"],
+        "ext": [
+          "loadbench",
+          "ldb"
+        ],
         "name": "LoadBench Recipe Interchange",
         "mimeType": "application/vnd.loadbench.recipe+json",
         "role": "Viewer",
         "rank": "Alternate"
       },
       {
-        "ext": ["grtload"],
+        "ext": [
+          "grtload"
+        ],
         "name": "Gordon's Reloading Tool Cartridge Data",
         "mimeType": "application/xml",
         "role": "Viewer",
@@ -79,8 +92,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEJGODY4OTA3MDk1M0UwMkMKUldRczRGTUpCNG1Hdi9Ram4yVTZNdy9jVmlnOWN2WENKK3I2US9VWUtoQXlyS2NyWFM5TE5tYUwK",
       "endpoints": [
-        "https://updates.patchcraft.dev/wildcat-studio/latest.json",
-        "https://github.com/cook0001/wildcat-studio/releases/latest/download/latest.json"
+        "https://updates.patchcraft.dev/wildcat-studio/latest.json"
       ],
       "windows": {
         "installMode": "passive"

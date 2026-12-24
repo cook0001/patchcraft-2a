@@ -5,7 +5,7 @@ description = "Wildcat Studio - Desktop cartridge CAD and chamber reamer suite"
 authors = ["WildcatStudio"]
 license = "CPAL-1.0"
 homepage = "https://2a.patchcraft.dev/#wildcat-studio"
-repository = "https://github.com/cook0001/wildcat-studio"
+repository = "https://github.com/cook0001/patchcraft-2a"
 edition = "2021"
 
 [lib]

@@ -45,7 +45,7 @@ const APP_VER = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.2.
 
 const FULL_LICENSE_TEXT = `WILDCAT STUDIO — CPAL-1.0 / COMMERCIAL DUAL-LICENSE & ENGINEERING SAFETY NOTICE
 Version ${APP_VER} • Copyright (c) 2026 Daniel Cook (cook0001), d/b/a PatchCraft. All Rights Reserved.
-Powered by Wildcat Studio (PatchCraft) • https://github.com/cook0001/wildcat-studio
+Powered by Wildcat Studio (PatchCraft) • https://github.com/cook0001/patchcraft-2a
 Commercial Licensing: https://patchcraft.dev/licensing/ (support@patchcraft.dev)
 
 ${cpalLicenseRaw.trim()}
@@ -79,7 +79,7 @@ Wildcat Studio utilizes open source libraries licensed under permissive terms:
 - Vite (MIT) — Application bundler and modern build system
 
 Official Public Repository & Releases:
-https://github.com/cook0001/wildcat-studio
+https://github.com/cook0001/patchcraft-2a
 `;
 
 export const LicenseModal: React.FC<LicenseModalProps> = ({ 
@@ -281,7 +281,7 @@ export const LicenseModal: React.FC<LicenseModalProps> = ({
                   <li>Designing, editing, saving, and sharing custom cartridge specifications in open interchange formats (<code>.wildcat</code>, <code>.wcs</code>, <code>.qdf</code>, <code>.vol</code>).</li>
                   <li>Exporting engineering blueprints, reamer requisition forms, DXF vectors, and 3D STL meshes for chamber tooling and reloading experimentation.</li>
                   <li>Redistributing or deploying modified versions under CPAL-1.0 requires releasing corresponding Source Code (including External Deployments), retaining Exhibit A/B notices, and displaying attribution (<code>Powered by Wildcat Studio (PatchCraft)</code>). For closed-source forks, white-labeling, or attribution waivers, purchase a Commercial License at <code>patchcraft.dev/licensing/</code>.</li>
-                  <li>Reviewing source code, submitting pull requests, and building release binaries directly from the public GitHub repository (<a href="https://github.com/cook0001/wildcat-studio" onClick={(e) => { e.preventDefault(); openExternalLink('https://github.com/cook0001/wildcat-studio'); }} style={{ color: 'var(--cad-cyan)', textDecoration: 'underline', cursor: 'pointer' }}>github.com/cook0001/wildcat-studio</a>).</li>
+                  <li>Reviewing source code, submitting pull requests, and building release binaries directly from the public GitHub repository (<a href="https://github.com/cook0001/patchcraft-2a" onClick={(e) => { e.preventDefault(); openExternalLink('https://github.com/cook0001/patchcraft-2a'); }} style={{ color: 'var(--cad-cyan)', textDecoration: 'underline', cursor: 'pointer' }}>github.com/cook0001/patchcraft-2a</a>).</li>
                 </ul>
               </div>
 
@@ -531,7 +531,7 @@ export const LicenseModal: React.FC<LicenseModalProps> = ({
             </button>
 
             <button
-              onClick={() => openExternalLink('https://github.com/cook0001/wildcat-studio')}
+              onClick={() => openExternalLink('https://github.com/cook0001/patchcraft-2a')}
               style={{
                 background: 'transparent',
                 border: 'none',
@@ -544,7 +544,7 @@ export const LicenseModal: React.FC<LicenseModalProps> = ({
                 padding: '6px 8px'
               }}
             >
-              <span>github.com/cook0001/wildcat-studio</span>
+              <span>github.com/cook0001/patchcraft-2a</span>
               <ExternalLink size={12} opacity={0.7} />
             </button>
           </div>

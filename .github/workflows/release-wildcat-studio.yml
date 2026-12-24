@@ -1,13 +1,13 @@
-name: Release
+name: Release Wildcat Studio
 
 on:
   push:
     tags:
-      - 'v*'
+      - 'wildcat-studio-v*'
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Release tag (optional, defaults to v<package.json.version>, e.g. v1.2.0)'
+        description: 'Release tag (optional, defaults to v<package.json.version>, e.g. wildcat-studio-v1.2.4)'
         required: false
         type: string
       finalize_only:
@@ -19,6 +19,10 @@ on:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: apps/wildcat-studio
 
 jobs:
   pre-release-qc:
@@ -36,6 +40,7 @@ jobs:
         with:
           node-version: 22
           cache: 'npm'
+          cache-dependency-path: apps/wildcat-studio/package-lock.json
 
       - name: Resolve and Validate Release Tag
         id: resolve_tag
@@ -55,14 +60,14 @@ jobs:
 
           if [ "$EVENT_NAME" = "push" ]; then
             TAG="$REF_NAME"
-            if [ "$TAG" != "v$PKG_VER" ]; then
+            if [ "$TAG" != "wildcat-studio-v$PKG_VER" ]; then
               echo "::error::Tag $TAG does not match package version v$PKG_VER"
               exit 1
             fi
           else
             TAG="$INPUT_RELEASE_TAG"
             if [ -z "$TAG" ]; then
-              TAG="v$PKG_VER"
+              TAG="wildcat-studio-v$PKG_VER"
             fi
           fi
           echo "release_tag=$TAG" >> "$GITHUB_OUTPUT"
@@ -94,7 +99,7 @@ jobs:
         # zizmor: ignore[cache-poisoning] maintainer-only tag/dispatch release workflow; fork PRs cannot write main/tag caches
         uses: swatinem/rust-cache@v2
         with:
-          workspaces: './src-tauri -> target'
+          workspaces: './apps/wildcat-studio/src-tauri -> target'
 
       - name: Install Linux build dependencies
         if: ${{ inputs.finalize_only != true }}
@@ -153,6 +158,7 @@ jobs:
         with:
           node-version: 22
           cache: 'npm'
+          cache-dependency-path: apps/wildcat-studio/package-lock.json
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
@@ -163,7 +169,7 @@ jobs:
         # zizmor: ignore[cache-poisoning] maintainer-only tag/dispatch release workflow; fork PRs cannot write main/tag caches
         uses: swatinem/rust-cache@v2
         with:
-          workspaces: './src-tauri -> target'
+          workspaces: './apps/wildcat-studio/src-tauri -> target'
 
       - name: Install Linux build dependencies
         if: runner.os == 'Linux'
@@ -188,6 +194,7 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
           APPIMAGE_EXTRACT_AND_RUN: '1'
         with:
+          projectPath: apps/wildcat-studio
           tagName: ${{ needs.pre-release-qc.outputs.release_tag }}
           releaseName: 'Wildcat Studio ${{ needs.pre-release-qc.outputs.release_tag }}'
           releaseBody: 'See release assets below for macOS (Universal - Intel & Apple Silicon), Windows (x64 & ARM64), and Linux (x64 & ARM64).'
@@ -213,6 +220,7 @@ jobs:
         with:
           node-version: 22
           cache: 'npm'
+          cache-dependency-path: apps/wildcat-studio/package-lock.json
 
       - name: Install npm dependencies
         run: npm ci
@@ -242,7 +250,7 @@ jobs:
                 release-assets/wildcat-studio-signing-key.asc \
                 release-assets/*.asc
 
-          VER="${TAG_NAME#v}"
+          VER="${TAG_NAME#wildcat-studio-v}"
           awk -v ver="$VER" '$0 ~ "^## \\[?" ver "(\\]|$| )"{p=1; next} /^## /{if(p) exit} p' CHANGELOG.md > release_notes.txt || true
           if [ -z "$(tr -d '[:space:]' < release_notes.txt 2>/dev/null)" ]; then
             echo "Standalone multi-platform installers for macOS (Universal), Windows (x64 & ARM64), and Linux (x64 & ARM64)." > release_notes.txt
@@ -266,7 +274,7 @@ jobs:
             export GNUPGHOME
             printf 'allow-loopback-pinentry\n' > "$GNUPGHOME/gpg-agent.conf"
 
-            if printf '%s' "$RAW_GPG_KEY" | grep -q "BEGIN PGP"; then
+            if grep -q "BEGIN PGP" <<< "$RAW_GPG_KEY"; then
               printf '%s\n' "$RAW_GPG_KEY" | gpg --batch --import
             else
               printf '%s' "$RAW_GPG_KEY" | base64 -d | gpg --batch --import
@@ -306,7 +314,7 @@ jobs:
               rpm --dbpath "$RPM_DB_DIR" --import wildcat-studio-signing-key.asc
 
               for rpm_pkg in "${RPM_FILES[@]}"; do
-                if rpm --dbpath "$RPM_DB_DIR" --checksig "$rpm_pkg" 2>/dev/null | grep -q "signatures OK"; then
+                if grep -q "signatures OK" < <(rpm --dbpath "$RPM_DB_DIR" --checksig "$rpm_pkg" 2>/dev/null); then
                   echo "RPM header already validly signed: $rpm_pkg"
                 else
                   echo "Signing RPM header: $rpm_pkg"

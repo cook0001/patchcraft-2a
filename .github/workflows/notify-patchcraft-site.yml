@@ -6,15 +6,14 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to sync (defaults to latest release)"
-        required: false
+        description: "Per-app release tag to sync (e.g. armoryvault-v4.0.7, loadbench-v1.2.4, wildcat-studio-v1.2.7)"
+        required: true
         type: string
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
-  group: notify-patchcraft-site-${{ github.ref }}
+  group: notify-patchcraft-site-${{ github.event.release.tag_name || inputs.tag || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -22,6 +21,8 @@ jobs:
     name: Dispatch Release to PatchCraft Site
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
     env:
       TARGET_REPOS: "2a.patchcraft.dev,patchcraft.dev"
     steps:
@@ -58,7 +59,6 @@ jobs:
           EVENT_TAG: ${{ github.event.release.tag_name }}
           INPUT_TAG: ${{ inputs.tag }}
           REPO_FULL: ${{ github.repository }}
-          REPO_NAME: ${{ github.event.repository.name }}
         run: |
           set -euo pipefail
           TAG=""
@@ -68,22 +68,36 @@ jobs:
             TAG="$INPUT_TAG"
           fi
 
-          if [ -n "$TAG" ]; then
-            gh api "repos/${REPO_FULL}/releases/tags/${TAG}" > release.json
-          else
-            if ! gh api "repos/${REPO_FULL}/releases/latest" > release.json 2>/dev/null; then
-              gh api "repos/${REPO_FULL}/releases?per_page=1" --jq '.[0]' > release.json
-            fi
-          fi
-
-          if [ ! -s release.json ] || [ "$(jq -r '.tag_name // empty' release.json)" = "" ]; then
-            echo "::error::No release metadata found for ${REPO_FULL}."
+          if [ -z "$TAG" ]; then
+            echo "::error::Release tag is required for monorepo dispatch."
             exit 1
           fi
 
+          case "$TAG" in
+            armoryvault-v*)
+              APP_KEY="armoryvault"
+              VERSION="${TAG#armoryvault-v}"
+              ;;
+            loadbench-v*)
+              APP_KEY="loadbench"
+              VERSION="${TAG#loadbench-v}"
+              ;;
+            wildcat-studio-v*)
+              APP_KEY="wildcat-studio"
+              VERSION="${TAG#wildcat-studio-v}"
+              ;;
+            *)
+              echo "::error::Unrecognized per-app tag prefix: $TAG"
+              exit 1
+              ;;
+          esac
+
+          gh api "repos/${REPO_FULL}/releases/tags/${TAG}" > release.json
+
           jq -n \
             --arg source_repo "$REPO_FULL" \
-            --arg repo_name "$REPO_NAME" \
+            --arg repo_name "$APP_KEY" \
+            --arg version "$VERSION" \
             --slurpfile rel release.json \
             '($rel[0]) as $r | {
               event_type: "app_release",
@@ -91,12 +105,12 @@ jobs:
                 source_repo: $source_repo,
                 repo_name: $repo_name,
                 tag: $r.tag_name,
-                version: ($r.tag_name | sub("^v"; "")),
+                version: $version,
                 release_name: ($r.name // $r.tag_name),
                 release_url: $r.html_url,
                 prerelease: ($r.prerelease // false),
                 published_at: ($r.published_at // $r.created_at // ""),
-                assets: [($r.assets // [])[:30][] | {name: .name, url: .browser_download_url}]
+                assets: [($r.assets // [])[:40][] | {name: .name, url: .browser_download_url}]
               }
             }' > payload.json
 
@@ -105,6 +119,6 @@ jobs:
           for target in "${TARGETS[@]}"; do
             target="${target// /}"
             [ -z "$target" ] && continue
-            echo "Dispatching app_release to cook0001/${target}..."
+            echo "Dispatching app_release (${APP_KEY} ${TAG}) to cook0001/${target}..."
             gh api "repos/cook0001/${target}/dispatches" --method POST --input payload.json
           done
