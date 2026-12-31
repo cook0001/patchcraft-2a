@@ -32,7 +32,7 @@
     "@tauri-apps/cli": "^2.13.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.1.6",
-    "@types/three": "^0.187.0",
+    "@types/three": "^0.188.0",
     "@vitejs/plugin-react": "^6.4.0",
     "terser": "^5.51.4",
     "typescript": "~7.1.2",
