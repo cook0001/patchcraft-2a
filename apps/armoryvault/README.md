@@ -2,7 +2,7 @@
 
 ArmoryVault is a local-first desktop inventory and compliance vault for firearms, ammunition, reloading components, accessories, storage locations, maintenance logs, ATF Bound Book entries, and NFA records. It is built with Tauri v2, Rust, SQLite (in-memory while unlocked), and React + TypeScript.
 
-Website and downloads: [2a.patchcraft.dev/#armoryvault](https://2a.patchcraft.dev/#armoryvault)
+Website and downloads: [2a.patchcraft.dev/armoryvault.html](https://2a.patchcraft.dev/armoryvault.html)
 
 ## Features
 

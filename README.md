@@ -2,7 +2,7 @@
 
 Local-first desktop software suite for firearm recordkeeping, interior ballistics simulation, and cartridge CAD, built with Tauri v2, Rust, and React.
 
-Website and downloads: [2a.patchcraft.dev](https://2a.patchcraft.dev/)
+Website and downloads: [2a.patchcraft.dev](https://2a.patchcraft.dev/) ([ArmoryVault](https://2a.patchcraft.dev/armoryvault.html) · [LoadBench](https://2a.patchcraft.dev/loadbench.html) · [Wildcat Studio](https://2a.patchcraft.dev/wildcat-studio.html))
 
 ## Applications
 

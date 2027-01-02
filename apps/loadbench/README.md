@@ -2,7 +2,7 @@
 
 LoadBench is a desktop interior ballistics simulator and reloading calculation workbench built with React, TypeScript, and Tauri v2. It models chamber gas pressure, projectile bore acceleration, burn progression, barrel transit time, recoil, gyroscopic stability, and downrange trajectories locally on your machine.
 
-Website and signed downloads: [2a.patchcraft.dev/#loadbench](https://2a.patchcraft.dev/#loadbench)
+Website and signed downloads: [2a.patchcraft.dev/loadbench.html](https://2a.patchcraft.dev/loadbench.html)
 
 ## Capabilities
 

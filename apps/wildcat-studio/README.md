@@ -2,7 +2,7 @@
 
 Desktop cartridge CAD, chamber reamer specification, and internal volumetrics suite built with Tauri 2, Rust, React 19, TypeScript, and Three.js.
 
-This repository is the public home for source code and signed release builds, documented on the PatchCraft 2A & Ballistics Suite site at [2a.patchcraft.dev/#wildcat-studio](https://2a.patchcraft.dev/#wildcat-studio).
+This repository is the public home for source code and signed release builds, documented on the PatchCraft 2A & Ballistics Suite site at [2a.patchcraft.dev/wildcat-studio.html](https://2a.patchcraft.dev/wildcat-studio.html).
 
 ## Downloads and Signing
 
